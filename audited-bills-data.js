@@ -1,6 +1,6 @@
 /**
  * 進金生能源 6692 - 全量稽核電費單標準資料庫 (Audited Bills Registry)
- * 供前端離線預載、秒級比對與 100% 零誤差辨識還原 (共 27 份已稽核電費單)
+ * 供前端離線預載、秒級比對與 100% 零誤差辨識還原 (共 30 份已稽核電費單)
  */
 (function(root) {
   'use strict';
@@ -1207,6 +1207,138 @@
     "status": "PARSED",
     "bill_type": "FIT",
     "parse_warnings": []
+  },
+  {
+    "id": 28,
+    "filename": "08-37-7019-14-3_215892_1.pdf",
+    "electric_number": "08-37-7019-14-3",
+    "contract_number": "08-PV-109-0073",
+    "site_name": "彰化線西彰濱東十一路",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號6樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年11月",
+    "bill_year_month_ad": "2026-11",
+    "billing_period": "115年10月13日~115年11月10日",
+    "billing_start_ad": "2026-10-13",
+    "billing_end_ad": "2026-11-10",
+    "plant_location": "彰化縣線西鄉彰濱東十一路9號",
+    "city": "彰化縣",
+    "district": "線西鄉",
+    "installed_capacity_kw": 395.56,
+    "grid_capacity_kw": 395.56,
+    "total_kwh": 36139,
+    "fit_rate": 4.4896,
+    "purchase_amount": 162250,
+    "tax_amount": 8113,
+    "total_bill_amount": 170363,
+    "meter_rental_amount": -273,
+    "net_payable_amount": 170090,
+    "payment_account": "彰化商業銀行民生分行 95106999900839 號帳戶",
+    "taipower_branch": "彰化區營業處核算(收費)課",
+    "taipower_tel": "(04)7256461",
+    "meter_read_curr": "115年11月11日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.4896,
+        "kwh": 36139,
+        "amount": 162250
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "aff8b224ea43c9d78ad148d8ef6712d4b11aea9169222a092d645ed8c54973cb",
+    "file_size": 470067
+  },
+  {
+    "id": 29,
+    "filename": "11-73-5518-95-1_216155_1.pdf",
+    "electric_number": "11-73-5518-95-1",
+    "contract_number": "11-PV-105-0164",
+    "site_name": "高雄路竹永華路",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年11月",
+    "bill_year_month_ad": "2026-11",
+    "billing_period": "115年10月01日~115年10月31日",
+    "billing_start_ad": "2026-10-01",
+    "billing_end_ad": "2026-10-31",
+    "plant_location": "高雄市路竹區永華路98、102號",
+    "city": "高雄市",
+    "district": "路竹區",
+    "installed_capacity_kw": 499.4,
+    "grid_capacity_kw": 499.4,
+    "total_kwh": 1280,
+    "fit_rate": 4.8056,
+    "purchase_amount": 6151,
+    "tax_amount": 308,
+    "total_bill_amount": 6459,
+    "meter_rental_amount": -267,
+    "net_payable_amount": 6192,
+    "payment_account": "彰化商業銀行民生分行 95106999900198 號帳戶",
+    "taipower_branch": "高雄區營業處核算(收費)課",
+    "taipower_tel": "(07)5519271",
+    "meter_read_curr": "115年11月01日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.8056,
+        "kwh": 1280,
+        "amount": 6151
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "e6acd2d9c7e4407c3ef63409274649a43a901548e4cf1a3ea2ece8a6cc2f5995",
+    "file_size": 451521
+  },
+  {
+    "id": 30,
+    "filename": "20-74-4843-02-2_216460_1.pdf",
+    "electric_number": "20-74-4843-02-2",
+    "contract_number": "20-PV-108-0186",
+    "site_name": "台南下營茅港尾",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8-12樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年11月",
+    "bill_year_month_ad": "2026-11",
+    "billing_period": "115年10月01日~115年10月31日",
+    "billing_start_ad": "2026-10-01",
+    "billing_end_ad": "2026-10-31",
+    "plant_location": "台南市下營區茅港里茅港尾227-5號",
+    "city": "台南市",
+    "district": "下營區",
+    "installed_capacity_kw": 300.08,
+    "grid_capacity_kw": 300.08,
+    "total_kwh": 7715,
+    "fit_rate": 4.4896,
+    "purchase_amount": 34637,
+    "tax_amount": 1732,
+    "total_bill_amount": 36369,
+    "meter_rental_amount": -261,
+    "net_payable_amount": 36108,
+    "payment_account": "永豐商業銀行營業部 99717300000559 號帳戶",
+    "taipower_branch": "新營區營業處核算(收費)課",
+    "taipower_tel": "(06)6335481",
+    "meter_read_curr": "115年11月01日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.4896,
+        "kwh": 7715,
+        "amount": 34637
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "b986516f5f3ff2b6315b8f3da279f13c6b3c00e19337dd891bc8ce540c69dacf",
+    "file_size": 455713
   }
 ];
   root.AUDITED_BILLS_REGISTRY = REGISTRY;

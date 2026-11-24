@@ -1,29 +1,30 @@
-/* Scoped analytical workspace; existing bill and O&M layouts are preserved. */
-#trendsView{color:#18304b;font-size:14px}
-#trendsView h2{font-size:26px;font-weight:800;letter-spacing:-.035em;margin:4px 0 9px}
-#trendsView h3{font-size:17px;font-weight:750;margin:0 0 6px}
+/* McKinsey Executive Navy × ACMEPOINT harmonized trends workspace */
+#trendsView{color:#1A202C;font-size:14px}
+#trendsView h2{font:600 26px/1.28 Georgia,"Noto Serif TC",serif;letter-spacing:-.01em;margin:4px 0 9px}
+#trendsView h3{font:600 17px/1.35 Georgia,"Noto Serif TC",serif;color:#051C2C;margin:0 0 6px}
 #trendsView p{line-height:1.65}
-.trend-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 30px;border-radius:18px;background:linear-gradient(115deg,#122f4b,#1a4664);color:#eef7ff}
-.trend-hero p{color:#c6dae9}
-.trend-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#8bded2!important}
+.trend-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 28px;border-radius:2px;background:#051C2C;border-top:3px solid #A1CE39;color:#eef7ff}
+.trend-hero p{color:#C5D3E0}
+.trend-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#A1CE39!important}
 .trend-toolbar{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
-#trendsView button{border:1px solid #bdd0df;border-radius:8px;padding:9px 13px;font-size:12px;font-weight:650;background:white;color:#17465f;cursor:pointer}
+#trendsView button{border:1px solid #D4DCE6;border-radius:2px;padding:8px 13px;font-size:12px;font-weight:600;background:white;color:#051C2C;cursor:pointer}
+#trendsView button:hover:not(:disabled){background:#F6F8FB;border-color:#051C2C}
 #trendsView button:disabled{opacity:.45;cursor:default}
-#trendsView :focus-visible{outline:3px solid #b9d4ff;outline-offset:3px}
+#trendsView :focus-visible{outline:2px solid #548ABF;outline-offset:2px}
 .trend-controls{display:grid;grid-template-columns:1.4fr 1.1fr 1.1fr;gap:16px}
-.trend-controls label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650;color:#52667c}
-#trendsView select,#trendsView input{width:100%;min-width:0;border:1px solid #d6e1ea;border-radius:9px;padding:11px 12px;background:#fff;color:#193750;font-size:14px}
-.trend-status{font-size:12px;color:#596e85;margin:0}
-.trend-period{font-size:13px;color:#4c647b;line-height:1.7}
+.trend-controls label{display:flex;flex-direction:column;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#051C2C}
+#trendsView select,#trendsView input{width:100%;min-width:0;border:1px solid #D4DCE6;border-radius:2px;padding:9px 12px;background:#fff;color:#1A202C;font-size:13.5px}
+.trend-status{font-size:12px;color:#64748B;margin:0}
+.trend-period{font-size:13px;color:#3F4B5B;line-height:1.7}
 .trend-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.trend-metric{padding:19px 20px;border:1px solid #dbe4ec;background:#fff;border-radius:14px}
-.trend-metric-label{font-size:12px;color:#596e83;font-weight:650}
-.trend-metric-value{font-variant-numeric:tabular-nums;font-size:27px;font-weight:800;letter-spacing:-.025em;margin:7px 0 3px;color:#143b57}
-.trend-metric-sub{font-size:11px;color:#64778a;line-height:1.6}
-.trend-quality{border-left:3px solid #2b8091;padding:12px 16px;background:#edf7f8;border-radius:3px 10px 10px 3px;font-size:12px;line-height:1.7}
-.trend-quality[data-warning="true"]{border-color:#c58124;background:#fff7e8;color:#72501f}
+.trend-metric{padding:18px 20px;border:1px solid #D4DCE6;border-top:2.5px solid #051C2C;background:#fff;border-radius:2px}
+.trend-metric-label{font-size:12px;color:#64748B;font-weight:600}
+.trend-metric-value{font-family:Georgia,"Noto Serif TC",serif;font-variant-numeric:tabular-nums;font-size:27px;font-weight:600;letter-spacing:-.01em;margin:7px 0 3px;color:#051C2C}
+.trend-metric-sub{font-size:11.5px;color:#64748B;line-height:1.6}
+.trend-quality{border-left:3px solid #548ABF;padding:12px 16px;background:#F6F8FB;border-radius:2px;font-size:12px;line-height:1.7}
+.trend-quality[data-warning="true"]{border-color:#C26B0A;background:#FEF9E7;color:#7D4E00}
 .trend-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.trend-panel{background:#fff;border:1px solid #dbe4ec;border-radius:15px;padding:22px;min-width:0}
+.trend-panel{background:#fff;border:1px solid #D4DCE6;border-top:2px solid #051C2C;border-radius:2px;padding:22px;min-width:0}
 .trend-panel figcaption p,.trend-section-title p{font-size:12px;color:#65788b;margin:0}
 .trend-wide{grid-column:1/-1}
 .trend-chart{margin-top:16px;min-height:230px}

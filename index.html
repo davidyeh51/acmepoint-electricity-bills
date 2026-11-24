@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>進金生能源 - 客戶太陽能電費單管理系統</title>
-    <link rel="icon" href="data:,">
+    <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>ACMEPOINT 進金生能源｜太陽能電費單與 SPV 財模決策平台</title>
+    <link rel="icon" type="image/png" href="./assets/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -13,17 +18,17 @@
                 extend: {
                     colors: {
                         brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
+                            50: '#EBF3FA',
+                            100: '#DCEAF7',
+                            500: '#548ABF',
+                            600: '#1D3B60',
+                            700: '#051C2C',
+                            800: '#051C2C',
+                            900: '#051C2C',
                         },
                         solar: {
-                            500: '#f59e0b',
-                            600: '#d97706',
+                            500: '#A1CE39',
+                            600: '#7DA622',
                         }
                     }
                 }
@@ -45,28 +50,25 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Tesseract.js for Browser OCR of Scanned Bills -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <!-- Supabase Client Module -->
     <!-- Audited Bills Standard Database Module -->
-    <script src="audited-bills-data.js?v=20261112.1"></script>
+    <script src="audited-bills-data.js?v=20261124.1"></script>
     <script src="supabase-client.js?v=20261111.4"></script>
-    <script src="auth.js?v=20261111.1"></script>
+    <script src="auth.js?v=20261124.1"></script>
     <script src="trends-core.js?v=20261030.2"></script>
     <script src="plant-trends.js?v=20261111.1"></script>
-    <link rel="stylesheet" href="trends.css?v=20261030.2">
+    <link rel="stylesheet" href="trends.css?v=20261124.1">
+    <link rel="stylesheet" href="mckinsey-oss.css?v=20261124.1">
     <script src="bill-recognition.js?v=20261112.1"></script>
     <script src="spv-finance-data.js?v=20261111.2"></script>
     <script src="spv-board-charts.js?v=20261111.2"></script>
     <script src="spv-finance.js?v=20261111.3"></script>
     <style>
-        [hidden] { display: none !important; }
-        html:not(.authenticated) body > :not(#authGate):not(script):not(style) { display: none !important; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
         @media print {
             body {
                 background: white !important;
                 color: black !important;
             }
-            header, nav, #mainNavTabs, #billsView, #demoNoticeBanner, #calculatorView, #toast, .no-print {
+            .brand-stripe, .hdr-wrap, .notice-bar, .rotation-alert, .site-footer, #billsView, #demoNoticeBanner, #calculatorView, #toast, .no-print {
                 display: none !important;
             }
             #spvFinanceView svg {
@@ -92,147 +94,168 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
-<section id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4" hidden>
-  <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-7 shadow-2xl">
-    <div class="flex items-start justify-between mb-2">
-      <div>
-        <p class="text-xs font-bold text-brand-700 mb-1">進金生能源 6692</p>
-        <h1 class="text-xl font-black text-slate-900">系統帳號登入</h1>
+<body class="min-h-screen flex flex-col antialiased">
+<div class="brand-stripe" aria-hidden="true"></div>
+
+<!-- ====================================================================== -->
+<!-- UNIFIED SINGLE-STEP 60-DAY NETWORK ACCESS KEY UNLOCK GATE              -->
+<!-- ====================================================================== -->
+<section class="gate-shell" id="authShell" hidden>
+  <aside class="gate-brand">
+    <div class="gate-top">
+      <div class="gate-logo-row">
+        <img src="./assets/acmepoint-logo-white.png" alt="ACMEPOINT 進金生能源服務">
+        <span class="ticker-pill">TPEx 6692 · 進能服</span>
       </div>
-      <button id="authGateCancelBtn" type="button" onclick="BillAuth.closeLoginModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 border border-slate-200 rounded-lg px-2.5 py-1">返回系統瀏覽</button>
     </div>
-    <p class="text-xs text-slate-500 mb-5">可使用公司 Email（例如 <span class="font-mono">davidyeh@acmepointes.com</span>）或系統帳號登入；管理者登入後可管理所有帳戶與權限。</p>
-    <form onsubmit="BillAuth.login(event)" class="space-y-4">
-      <div><label for="loginUsername" class="block text-sm font-semibold text-slate-700 mb-1">Email 或帳號</label><input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="name@acmepointes.com 或帳號" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" autofocus></div>
-      <div><label for="loginPassword" class="block text-sm font-semibold text-slate-700 mb-1">密碼</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></div>
-      <p id="loginMessage" role="alert" aria-live="polite" class="text-xs font-semibold text-rose-700 min-h-4"></p>
-      <button id="loginSubmit" type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-lg disabled:opacity-50 transition">登入</button>
-    </form>
+    <div class="gate-mid">
+      <p class="gate-kicker">ACMEPOINT EXECUTIVE REVENUE &amp; SPV INTELLIGENCE</p>
+      <h1>太陽能電費單與<br>SPV 財務決策平台</h1>
+      <p class="gate-lead">進金生能源服務股份有限公司（ACMEPOINT Energy Services）內部專用電費單與資產財模追蹤系統。整合台電躉購電費單智能辨識、維運請款試算、區鄉鎮峰瓦值基準、長期收益趨勢與 SPV 財務模型，採統一網路金鑰加密解鎖與 60 天強制輪替機制。</p>
+      <div class="pillars">
+        <span class="pillar"><strong>01</strong>電費單智能辨識</span>
+        <span class="pillar"><strong>02</strong>維運請款試算 O&amp;M</span>
+        <span class="pillar"><strong>03</strong>案場地圖與峰瓦值</span>
+        <span class="pillar"><strong>04</strong>長期發電收益趨勢</span>
+        <span class="pillar"><strong>05</strong>SPV 電廠財模追蹤</span>
+      </div>
+      <div class="cred-grid">
+        <div class="cred-item"><small>品質與維運標竿</small><span>德國萊因 TÜV 太陽光電維運 AAA 級認證</span></div>
+        <div class="cred-item"><small>資訊安全規範</small><span>CONFIDENTIAL · 網路金鑰解鎖 ＋ 60 天強制更換</span></div>
+      </div>
+    </div>
+    <div class="gate-bot">
+      <span>© ACMEPOINT Energy Services Co., Ltd. 進金生能源服務</span>
+      <a href="https://www.acmepointes.com/zh-tw" target="_blank" rel="noopener">acmepointes.com ↗</a>
+    </div>
+  </aside>
+
+  <div class="gate-panel">
+    <div class="gate-card">
+      <span class="gate-badge">CONFIDENTIAL · 60-DAY ACCESS KEY GATE</span>
+      <h2>網路存取金鑰解鎖</h2>
+      <p class="gate-desc">本系統已全面改採「網路存取金鑰（Access Key）」取代傳統帳號密碼管理。請輸入進金生能源授權之網路金鑰直接解鎖進入平台。</p>
+      <form id="gateForm" onsubmit="BillAuth.unlock(event)" autocomplete="off">
+        <label class="mc-field">
+          <span class="lbl">網路存取金鑰（Access Key）</span>
+          <input id="gateKeyInput" class="mono" type="password" placeholder="請輸入授權網路金鑰（例如 BILL-XXXX-XXXX）" required autocomplete="off">
+        </label>
+        <button class="mc-btn mc-btn-full" id="gateBtn" type="submit">驗證金鑰並解鎖系統</button>
+        <p class="mc-err" id="gateErr" role="alert"></p>
+      </form>
+      <div class="sec-note">
+        <span>🔒</span>
+        <span><b>60 天網路金鑰強制輪替規範：</b>所有金鑰皆以隨機鹽值 SHA-256 加密儲存於 Supabase 後端，每 60 天自動屆期強制更換；未通過驗證前，資料庫行級安全（RLS）與私人 PDF 儲存桶將阻斷一切匿名查詢。</span>
+      </div>
+    </div>
   </div>
 </section>
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-solar-500 flex items-center justify-center text-white shadow-md">
-                    <i data-lucide="zap" class="w-6 h-6"></i>
+<!-- ====================================================================== -->
+<!-- AUTHENTICATED MCKINSEY EXECUTIVE WORKSPACE                             -->
+<!-- ====================================================================== -->
+<div id="appView" hidden>
+    <div class="hdr-wrap">
+        <header class="top">
+            <div class="brand-lockup">
+                <img src="./assets/acmepoint-logo.png" alt="ACMEPOINT">
+                <span class="brand-sep"></span>
+                <div class="brand-titles">
+                    <b>電費單與 SPV 財模決策平台</b>
+                    <small>ACMEPOINT · Electricity Bills &amp; SPV Portal</small>
                 </div>
-                <div>
-                    <div class="flex items-center space-x-2">
-                        <span class="font-extrabold text-lg text-slate-900 tracking-tight">進金生能源</span>
-                        <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-brand-100 text-brand-800 border border-brand-200">AI 運維管理</span>
-                    </div>
-                    <p class="text-xs text-slate-500 font-medium">客戶太陽能躉購電費單智能辨識與資料庫系統</p>
+            </div>
+
+            <nav aria-label="主要功能分頁">
+                <button class="mc-tab" id="navTabBills" aria-current="page" onclick="switchMainView('bills')">電費單資料庫</button>
+                <button class="mc-tab" id="navTabCalculator" onclick="switchMainView('calculator')">維運費用試算</button>
+                <button class="mc-tab" id="navTabMapYield" onclick="switchMainView('mapyield')">案場地圖與峰瓦值</button>
+                <button class="mc-tab" id="navTabTrends" onclick="switchMainView('trends')">發電與收益趨勢</button>
+                <button class="mc-tab" id="navTabSpv" onclick="switchMainView('spv')">建坤 SPV 財模</button>
+                <button class="mc-tab" id="navTabAdmin" onclick="switchMainView('admin')" hidden>金鑰後台管理</button>
+                <a class="mc-tab dl-tab" id="driveFolderLink" href="#" target="_blank" rel="noopener" hidden>電費單雲端資料夾 ↗</a>
+            </nav>
+
+            <div class="user-bar">
+                <span class="role-pill" id="roleBadge" title="目前網路金鑰授權等級">OWNER</span>
+                <div class="key-cycle-chip" id="keyCycleChip" title="每 60 天強制更換一次網路金鑰">
+                    <i class="key-dot"></i>
+                    <span id="keyCycleText">60 天變更倒數：檢查中</span>
                 </div>
+                <button class="hdr-link" id="openRotateModal" type="button" onclick="BillAuth.openRotateModal()" hidden>變更金鑰</button>
+                <button class="hdr-link" id="logout" type="button" onclick="BillAuth.logout()">鎖定離開</button>
             </div>
+        </header>
+    </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span id="accountLabel" class="inline-flex items-center px-2.5 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">免配置瀏覽模式 · 未登入</span>
-                <button id="headerAccountsBtn" type="button" onclick="BillAuth.openAccounts()" class="inline-flex items-center space-x-1.5 px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition shadow-sm">
-                    <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
-                    <span>帳戶管理</span>
-                </button>
-                <button id="headerLoginBtn" type="button" onclick="BillAuth.openLoginModal()" class="inline-flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition shadow-sm">
-                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-                    <span>登入</span>
-                </button>
-                <button id="headerPasswordBtn" type="button" onclick="document.getElementById('passwordModal').classList.remove('hidden')" class="px-3 py-2 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg font-semibold text-slate-700 transition" hidden>修改密碼</button>
-                <button id="headerLogoutBtn" type="button" onclick="BillAuth.logout()" class="px-3 py-2 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg font-semibold text-slate-700 transition" hidden>登出</button>
-            </div>
-            <!-- Action Buttons & Supabase Status -->
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- Supabase Cloud Connection Indicator -->
-                <button onclick="openSupabaseSettingsModal()" data-admin-only id="supabaseStatusBadge" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition cursor-pointer">
-                    <span class="w-2 h-2 rounded-full" id="statusDot"></span>
-                    <span id="statusText">連線中...</span>
-                </button>
-
-                <!-- Dispatch Import -->
-                <button onclick="openDispatchModal()" class="inline-flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition shadow-sm">
-                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                    <span>匯入派送清冊</span>
-                </button>
-
-                <!-- Export Excel -->
-                <button onclick="exportToExcel()" class="inline-flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition shadow-sm">
-                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                    <span>匯出 Excel</span>
-                </button>
-
-                <!-- Upload Bill -->
-                <button onclick="openUploadModal()" class="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition shadow-md hover:shadow-lg">
-                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-                    <span>上傳電費單</span>
-                </button>
-            </div>
+    <div class="notice-bar" id="noticeBar">
+        <div class="notice-inner">
+            <div><span class="notice-tag">CONFIDENTIAL</span><span id="noticeText">進金生能源服務內部太陽能電費單與 SPV 財模機密資料庫（CONFIDENTIAL）。採統一網路金鑰解鎖，每 60 天強制更換一次。</span></div>
+            <div id="rotationScheduleText" style="font-size:12px;color:#BFD8F0"></div>
         </div>
-    </header>
+    </div>
+
+    <div class="rotation-alert" id="rotationAlertWrap" hidden>
+        <div class="rotation-alert-box" id="rotationAlertBox">
+            <div id="rotationAlertMsg"></div>
+            <button class="mc-btn mc-btn-sm" id="alertRotateBtn" type="button" onclick="BillAuth.openRotateModal()">立即變更金鑰（重設 60 天週期）</button>
+        </div>
+    </div>
 
     <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="mc-main flex-1 space-y-6">
 
         <!-- Cloud Notice Banner (if running in Demo mode) -->
-        <div id="demoNoticeBanner" class="p-3.5 rounded-xl bg-amber-50/95 border border-amber-200 text-xs text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm hidden">
+        <div id="demoNoticeBanner" class="p-3.5 bg-amber-50/95 border border-amber-200 text-xs text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 hidden">
             <div class="flex items-center space-x-2">
                 <i data-lucide="cloud-alert" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
-                <span><strong>目前為本地展示模式</strong>：上傳之電費單僅儲存於本機瀏覽器，其他同仁無法同步查看。若要多人即時共享，請完成 Supabase 雲端設定或使用邀請連結！</span>
+                <span><strong>目前為本地展示模式</strong>：上傳之電費單僅儲存於本機瀏覽器。若要多人即時共享，請確認雲端資料庫連線。</span>
             </div>
-            <button onclick="openSupabaseSettingsModal()" class="px-3 py-1.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition whitespace-nowrap shadow-sm flex items-center space-x-1">
-                <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                <span>連線雲端資料庫</span>
-            </button>
+            <button onclick="openSupabaseSettingsModal()" class="mc-btn mc-btn-sm whitespace-nowrap">連線雲端資料庫</button>
         </div>
 
-        <!-- Main Navigation Tabs -->
-        <div id="mainNavTabs" class="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-200 pb-3 gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-                <button id="navTabBills" onclick="switchMainView('bills')" class="inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-brand-600 text-white">
-                    <i data-lucide="table-2" class="w-4 h-4"></i>
-                    <span>電費單資料庫管理</span>
-                </button>
-                <button id="navTabCalculator" onclick="switchMainView('calculator')" class="inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
-                    <i data-lucide="calculator" class="w-4 h-4 text-brand-600"></i>
-                    <span>客服維運費用試算 (O&M Calculator)</span>
-                    <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">客服專屬</span>
-                </button>
-                <button id="navTabMapYield" onclick="switchMainView('mapyield')" class="inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
-                    <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
-                    <span>案場地圖 ＆ 區鄉鎮峰瓦值 (kWh/kWp)</span>
-                    <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded-full">Google Maps + 反推</span>
-                </button>
-                <button id="navTabTrends" onclick="switchMainView('trends')" class="inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200"><i data-lucide="chart-no-axes-combined" class="w-4 h-4 text-brand-600"></i><span>案場發電與收益趨勢</span></button>
-                <button id="navTabSpv" onclick="switchMainView('spv')" class="inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
-                    <i data-lucide="landmark" class="w-4 h-4"></i>
-                    <span>建坤 SPV 電廠財務追蹤</span>
-                    <span class="px-2 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-800 rounded-full">CCK001 高振實業</span>
-                </button>
+        <!-- Contextual Action Bars for Calculator & Map Views -->
+        <div id="calculatorTopActions" class="hidden flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-200">
+            <div class="exhibit-head">
+                <p class="exhibit">EXHIBIT 02 · O&amp;M BILLING CALCULATOR</p>
+                <h1 class="mc-title">客服維運費用試算與請款明細</h1>
+                <p class="mc-sub">依據實測台電躉購帳單自動核算維運抽成費用，一鍵產出 LINE／Email 摘要、Excel 明細與核決用請款單。</p>
             </div>
-            <div id="calculatorTopActions" class="hidden flex items-center space-x-2">
-                <button onclick="copyOmSummaryText()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition shadow-sm" title="複製 LINE/Email 請款通知摘要">
-                    <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-500"></i>
-                    <span>複製請款摘要</span>
-                </button>
-                <button onclick="exportOmCalculatorExcel()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition shadow-sm" title="匯出 Excel 試算表">
-                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
-                    <span>匯出 Excel</span>
-                </button>
-                <button onclick="openPrintInvoiceModal()" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition shadow-md" title="列印或另存 PDF 請款單">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                    <span>列印請款明細單</span>
-                </button>
+            <div class="exhibit-actions">
+                <button onclick="copyOmSummaryText()" class="mc-btn mc-btn-ghost mc-btn-sm" title="複製 LINE/Email 請款通知摘要">複製請款摘要</button>
+                <button onclick="exportOmCalculatorExcel()" class="mc-btn mc-btn-ghost mc-btn-sm" title="匯出 Excel 試算表">匯出 Excel</button>
+                <button onclick="openPrintInvoiceModal()" class="mc-btn mc-btn-sm" title="列印或另存 PDF 請款單">列印請款明細單</button>
             </div>
-            <div id="mapYieldTopActions" class="hidden flex items-center space-x-2">
-                <button onclick="exportYieldAnalysisExcel()" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition shadow-sm" title="匯出區鄉鎮與各案場 1~12 月峰瓦值 Excel 報表">
-                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
-                    <span>匯出區鄉鎮＆案場峰瓦值 Excel</span>
-                </button>
+        </div>
+        <div id="mapYieldTopActions" class="hidden flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-200">
+            <div class="exhibit-head">
+                <p class="exhibit">EXHIBIT 03 · GEOSPATIAL YIELD BENCHMARK</p>
+                <h1 class="mc-title">案場地理分佈與區鄉鎮峰瓦值基準</h1>
+                <p class="mc-sub">結合地理定位與歷史躉購電費單反推各縣市鄉鎮每日發電峰瓦值（kWh/kWp/日）。</p>
+            </div>
+            <div class="exhibit-actions">
+                <button onclick="exportYieldAnalysisExcel()" class="mc-btn mc-btn-sm" title="匯出區鄉鎮與各案場 1~12 月峰瓦值 Excel 報表">匯出區鄉鎮＆案場峰瓦值 Excel</button>
             </div>
         </div>
 
         <!-- ==================== VIEW 1: BILLS MANAGEMENT ==================== -->
         <div id="billsView" class="space-y-6">
+        <div class="exhibit-bar">
+            <div class="exhibit-head">
+                <p class="exhibit">EXHIBIT 01 · TAIPOWER FIT BILLS REGISTRY</p>
+                <h1 class="mc-title">太陽能電費單資料庫與智能辨識管理</h1>
+                <p class="mc-sub">統一管理全台案場台電躉購通知單與綠電轉供計費書，支援 PDF 自動辨識、交叉算術稽核與雲端即時同步。</p>
+            </div>
+            <div class="exhibit-actions">
+                <button onclick="openSupabaseSettingsModal()" data-admin-only id="supabaseStatusBadge" class="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 cursor-pointer">
+                    <span class="w-2 h-2 rounded-full" id="statusDot"></span>
+                    <span id="statusText">連線中...</span>
+                </button>
+                <button onclick="openDispatchModal()" class="mc-btn mc-btn-ghost mc-btn-sm">匯入派送清冊</button>
+                <button onclick="exportToExcel()" class="mc-btn mc-btn-ghost mc-btn-sm">匯出 Excel</button>
+                <button onclick="openUploadModal()" class="mc-btn mc-btn-sm">上傳電費單</button>
+            </div>
+        </div>
         <!-- KPI Dashboard Cards -->
         <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow transition">
@@ -956,9 +979,130 @@
  </details>
 </section>
 <div id="spvFinanceView" class="hidden space-y-6">
+    <div class="exhibit-bar">
+        <div class="exhibit-head">
+            <p class="exhibit">EXHIBIT 05 · SPV FINANCIAL MODEL TRACKING</p>
+            <h1 class="mc-title">建坤 SPV 電廠財務模型追蹤（CCK001 高振實業）</h1>
+            <p class="mc-sub">比對預估財模與實測台電躉購電費單收益，即時監控年度達成率、現金流偏差與董事會報告圖表。</p>
+        </div>
+    </div>
     <div id="spvFinanceRoot" class="space-y-6"></div>
 </div>
+
+<!-- ==================== VIEW 6: ACCESS KEY ADMIN CONSOLE ==================== -->
+<section id="adminView" class="hidden space-y-6">
+    <div class="exhibit-bar">
+        <div class="exhibit-head">
+            <p class="exhibit">EXHIBIT 06 · ACCESS KEY &amp; SECURITY GOVERNANCE</p>
+            <h1 class="mc-title">60 天網路金鑰管理與安全稽核後台</h1>
+            <p class="mc-sub">取代傳統帳號密碼體系：集中發行、停用與輪替 60 天強制到期之網路存取金鑰，並即時監控所有登入與匯出稽核日誌。</p>
+        </div>
+        <div class="exhibit-actions">
+            <button type="button" class="mc-btn mc-btn-sm" onclick="BillAuth.openRotateModal()">立即輪替目前金鑰</button>
+            <button type="button" class="mc-btn mc-btn-ghost mc-btn-sm" onclick="BillAuth.loadAdminConsole(true)">重新整理清冊</button>
+        </div>
+    </div>
+
+    <div class="adm-grid">
+        <section class="ex-card">
+            <h3>發行全新網路存取金鑰（預設 60 天強制到期）</h3>
+            <p class="ex-sub">可依部門或稽核需求發行不同權限等級之網路金鑰；明文金鑰僅於發行瞬間顯示一次。</p>
+            <form id="admCreateKeyForm" onsubmit="BillAuth.createKey(event)" class="adm-form">
+                <label class="mc-field full">
+                    <span class="lbl">金鑰用途標籤</span>
+                    <input id="admKeyLabel" type="text" required placeholder="例如：財務部電費查核金鑰（2026 Q4）">
+                </label>
+                <label class="mc-field">
+                    <span class="lbl">權限等級</span>
+                    <select id="admKeyScope">
+                        <option value="member">MEMBER 團隊成員（查詢／上傳／匯出）</option>
+                        <option value="viewer">VIEWER 唯讀檢視（僅供查閱）</option>
+                        <option value="admin">ADMIN 管理員（含金鑰後台與刪除）</option>
+                        <option value="owner" id="admOptOwner" hidden>OWNER 最高擁有者</option>
+                    </select>
+                </label>
+                <label class="mc-field">
+                    <span class="lbl">有效天數（預設 60 天）</span>
+                    <input id="admKeyDays" type="number" min="1" max="365" value="60" required>
+                </label>
+                <label class="mc-field full">
+                    <span class="lbl">自訂金鑰字串（選填；留空由系統自動產生高強度亂數金鑰）</span>
+                    <input id="admKeyCustom" class="mono" type="text" minlength="8" placeholder="留空自動產生（例如 TEAM-XXXX-XXXX）">
+                </label>
+                <div class="adm-check-row full">
+                    <label><input id="admKeyEnforce" type="checkbox" checked> 屆期自動強制鎖定（60 天規範）</label>
+                    <label><input id="admKeyExport" type="checkbox" checked> 允許匯出 Excel</label>
+                    <label><input id="admKeyEdit" type="checkbox" checked> 允許上傳／編輯帳單</label>
+                </div>
+                <div class="full">
+                    <button class="mc-btn mc-btn-sm" id="admCreateKeyBtn" type="submit">發行 60 天網路金鑰</button>
+                    <p class="mc-err" id="admKeyErr" role="alert"></p>
+                    <div class="secret-reveal" id="admKeyReveal" hidden></div>
+                </div>
+            </form>
+        </section>
+
+        <section class="ex-card">
+            <h3>系統公告與電費單雲端資料夾設定</h3>
+            <p class="ex-sub">設定頁首 Google Drive 電費單資料夾捷徑與機密警示橫幅文字。</p>
+            <form onsubmit="BillAuth.savePortalConfig(event)">
+                <label class="mc-field">
+                    <span class="lbl">電費單 Google Drive 資料夾網址（選填）</span>
+                    <input id="admDriveUrl" type="url" placeholder="https://drive.google.com/drive/folders/...">
+                </label>
+                <label class="mc-field">
+                    <span class="lbl">機密警示公告橫幅</span>
+                    <textarea id="admNoticeText" rows="3" maxlength="300"></textarea>
+                </label>
+                <button class="mc-btn mc-btn-sm" id="admSaveCfgBtn" type="submit">儲存系統設定</button>
+                <p class="mc-err" id="admCfgErr" role="alert"></p>
+            </form>
+        </section>
+    </div>
+
+    <h2 class="mc-ex">網路金鑰清冊（Bill Access Keys）<small>僅顯示遮罩識別碼；停用或屆期將立即阻斷該金鑰之所有已登入工作階段</small></h2>
+    <div class="mc-tw">
+        <table>
+            <thead>
+                <tr><th>用途標籤</th><th>金鑰識別</th><th>等級</th><th>匯出</th><th>編輯</th><th>使用次數</th><th>最後使用</th><th>60 天到期日</th><th>狀態與操作</th></tr>
+            </thead>
+            <tbody id="admKeysTbody"></tbody>
+        </table>
+    </div>
+
+    <h2 class="mc-ex">安全稽核日誌（最近 80 筆）<small>記錄網路金鑰解鎖、錯誤嘗試、金鑰發行／輪替與系統異動</small></h2>
+    <div class="mc-tw">
+        <table>
+            <thead>
+                <tr><th>時間（台北）</th><th>操作者</th><th>事件動作</th><th>目標</th><th>詳細內容</th></tr>
+            </thead>
+            <tbody id="admLogsTbody"></tbody>
+        </table>
+    </div>
+</section>
     </main>
+
+    <!-- Executive Brand Footer (Harmonized with OSS Site Portal) -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="./assets/acmepoint-logo-white.png" alt="ACMEPOINT">
+                <p>進金生能源服務股份有限公司（進能服 · 6692）<br>台灣首家綠能 EPC 上櫃企業 · 德國萊因 TÜV 太陽光電維運 AAA 級認證</p>
+            </div>
+            <div class="footer-offices">
+                <div><strong>台北總公司</strong><span>(02) 8791-2886 · 台北市內湖區新湖二路257號6樓</span></div>
+                <div><strong>北區事業中心</strong><span>(03) 287-2657 · 桃園市中壢區高鐵站前西路一段268號3樓之1</span></div>
+                <div><strong>中區事業中心</strong><span>(04) 2252-5559 · 台中市西屯區市政北二路238號11樓之1</span></div>
+                <div><strong>南區事業中心</strong><span>(07) 334-7879 · 高雄市前鎮區中山二路2號7樓之3</span></div>
+            </div>
+            <div class="footer-meta">
+                <span class="conf">CONFIDENTIAL · INTERNAL</span>
+                <a href="https://www.acmepointes.com/zh-tw" target="_blank" rel="noopener">進金生能源官方網站 ↗</a>
+                <span style="font-size:11.5px;color:#89A3BC">統一網路金鑰加密解鎖 · 每 60 天強制更換</span>
+            </div>
+        </div>
+    </footer>
+</div><!-- /#appView -->
 
     <!-- Quick Google Map Modal (Triggered from Bills Table or Preview Modal) -->
     <div id="quickMapModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
@@ -1497,89 +1641,36 @@
         </div>
     </div>
 
-    <div id="passwordModal" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 hidden">
- <div class="bg-white rounded-2xl p-6 w-full max-w-md"><h2 class="text-lg font-bold mb-4">修改密碼</h2>
- <form onsubmit="BillAuth.changePassword(event)" class="space-y-3">
- <label class="block text-sm">目前密碼<input id="currentPassword" type="password" autocomplete="current-password" required class="block border rounded-lg px-3 py-2 w-full"></label>
- <label class="block text-sm">新密碼<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required class="block border rounded-lg px-3 py-2 w-full"></label>
- <label class="block text-sm">確認新密碼<input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required class="block border rounded-lg px-3 py-2 w-full"></label>
- <p id="passwordMessage" role="status" class="text-sm text-blue-700"></p>
- <div class="flex justify-end gap-2"><button type="button" onclick="document.getElementById('passwordModal').classList.add('hidden')" class="border rounded-lg px-4 py-2">關閉</button><button type="submit" class="bg-blue-700 text-white rounded-lg px-4 py-2">更新密碼</button></div>
- </form></div>
-</div>
-<div id="accountsModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
- <div class="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-  <div class="flex flex-wrap justify-between items-center gap-2 pb-3 mb-4 border-b border-slate-200">
-    <div>
-      <h2 class="text-lg font-black text-slate-900">帳戶與權限管理</h2>
-      <p class="text-xs text-slate-500 mt-0.5">目前身分：<span id="accountsCurrentIdentity" class="font-semibold text-slate-700"></span></p>
-    </div>
-    <button type="button" onclick="document.getElementById('accountsModal').classList.add('hidden')" class="border border-slate-200 hover:bg-slate-100 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700">關閉</button>
-  </div>
-
-  <!-- Login prompt when guest clicks Account Management -->
-  <div id="accountsLoginGate" class="hidden space-y-4">
-    <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950">
-      <p class="font-bold mb-1">請先使用「管理者」Email 帳號登入</p>
-      <p>為確保系統資料安全，新增 Email 帳號與設定「管理者／使用者」權限僅限已登入的管理者執行（支援公司 Email 例如 <span class="font-mono font-bold">davidyeh@acmepointes.com</span>）。</p>
-    </div>
-    <form onsubmit="BillAuth.login(event, { fromAccountsModal: true })" class="space-y-3">
-      <div>
-        <label for="accountsLoginIdentifier" class="block text-xs font-bold text-slate-700 mb-1">管理者 Email（或帳號）</label>
-        <input id="accountsLoginIdentifier" type="text" autocomplete="username" placeholder="davidyeh@acmepointes.com" required class="block w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+<!-- 60-Day Network Access Key Rotation Modal -->
+<div class="modal-wrap" id="rotateModal" hidden>
+  <div class="scrim" onclick="BillAuth.closeRotateModal()"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rotateModalTitle">
+    <h3 id="rotateModalTitle">變更網路存取金鑰（60 天強制輪替）</h3>
+    <p class="gate-desc" style="margin-bottom:14px">依資安規範，網路存取金鑰每 60 天應定期更換一次。變更完成後將立即重設 60 天倒數計時，舊金鑰將同步失效。</p>
+    <div class="cycle-meta-box" id="rotateMetaBox">載入目前金鑰週期資訊中…</div>
+    <form id="rotateModalForm" onsubmit="BillAuth.submitRotateKey(event)" autocomplete="off">
+      <label class="mc-field">
+        <span class="lbl">目前網路金鑰（驗證身分）</span>
+        <input id="curKeyInput" class="mono" type="password" required placeholder="請輸入目前使用中的金鑰" autocomplete="off">
+      </label>
+      <label class="mc-field">
+        <span class="lbl" style="display:flex;justify-content:space-between;align-items:center">
+          <span>新網路金鑰（至少 8 碼）</span>
+          <button class="mc-link" type="button" onclick="BillAuth.fillRandomRotateKey()" style="font-size:11.5px">自動產生強金鑰</button>
+        </span>
+        <input id="newKeyInput1" class="mono" type="text" minlength="8" required placeholder="例如 BILL-2027-XXXX" autocomplete="off">
+      </label>
+      <label class="mc-field">
+        <span class="lbl">確認新網路金鑰</span>
+        <input id="newKeyInput2" class="mono" type="text" minlength="8" required placeholder="請再次輸入新網路金鑰" autocomplete="off">
+      </label>
+      <p class="mc-err" id="rotateModalErr" role="alert"></p>
+      <div class="modal-actions">
+        <button class="mc-btn mc-btn-ghost mc-btn-sm" type="button" onclick="BillAuth.closeRotateModal()">取消</button>
+        <button class="mc-btn mc-btn-sm" id="rotateModalSubmit" type="submit">確認變更並重設 60 天週期</button>
       </div>
-      <div>
-        <label for="accountsLoginPassword" class="block text-xs font-bold text-slate-700 mb-1">密碼</label>
-        <input id="accountsLoginPassword" type="password" autocomplete="current-password" required class="block w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-      </div>
-      <p id="accountsLoginMessage" role="alert" class="text-xs font-semibold text-rose-700 min-h-4"></p>
-      <button id="accountsLoginSubmit" type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow transition">管理者登入並開啟帳戶管理</button>
     </form>
   </div>
-
-  <!-- Notice when logged in as regular user -->
-  <div id="accountsRoleNotice" class="hidden space-y-3">
-    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-      <p id="accountsRoleNoticeText" class="font-semibold"></p>
-    </div>
-    <button type="button" onclick="document.getElementById('accountsModal').classList.add('hidden'); BillAuth.openLoginModal();" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg">切換管理者帳號</button>
-  </div>
-
-  <!-- Full Admin View: Add Email Account + Authorized Users Table -->
-  <div id="accountsManageView" class="hidden space-y-5">
-    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-      <div><span class="font-bold text-indigo-800">管理者 (admin)</span>：可新增 Email 帳號、指派/調整權限、停用帳號、刪除電費單及更新建坤 SPV 財模設定。</div>
-      <div><span class="font-bold text-slate-800">使用者 (user)</span>：可登入查詢、上傳、編輯與匯出電費單及 SPV 追蹤報表，無法管理帳戶或刪除資料。</div>
-    </div>
-
-    <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-3">
-      <h3 class="text-sm font-black text-slate-900">新增 Email 帳號並指派權限</h3>
-      <form onsubmit="BillAuth.createAccount(event)" class="grid sm:grid-cols-2 gap-3">
-        <label class="text-xs font-bold text-slate-700">Email 帳號
-          <input id="newAccountEmail" type="text" autocomplete="off" placeholder="colleague@acmepointes.com" required class="mt-1 block w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm font-normal">
-        </label>
-        <label class="text-xs font-bold text-slate-700">帳號權限
-          <select id="newRole" class="mt-1 block w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm font-semibold">
-            <option value="user">使用者（一般操作權限）</option>
-            <option value="admin">管理者（完整權限含帳戶管理）</option>
-          </select>
-        </label>
-        <label class="text-xs font-bold text-slate-700 sm:col-span-2">初始密碼（若為尚未註冊的新 Email 必填，至少 8 字元；既有公司帳號可留空沿用原密碼）
-          <input id="accountPassword" type="password" autocomplete="new-password" minlength="8" placeholder="新帳號請輸入至少 8 碼密碼（既有帳號可留空）" class="mt-1 block w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm font-normal">
-        </label>
-        <p id="accountMessage" role="status" class="text-xs font-semibold sm:col-span-2 min-h-4"></p>
-        <div class="sm:col-span-2 flex justify-end">
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg px-4 py-2.5 shadow transition">建立／授權 Email 帳號</button>
-        </div>
-      </form>
-    </div>
-
-    <div>
-      <h3 class="text-sm font-black text-slate-900 mb-2">已授權系統帳戶列表</h3>
-      <div id="accountsList" class="text-sm border border-slate-200 rounded-xl px-4 divide-y divide-slate-100 bg-white"></div>
-    </div>
-  </div>
- </div>
 </div>
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center space-x-2 px-4 py-3 rounded-xl shadow-xl bg-slate-900 text-white text-sm transform transition-all translate-y-16 opacity-0 pointer-events-none">
@@ -2795,51 +2886,50 @@
             const tabCalc = document.getElementById('navTabCalculator');
             const tabMapYield = document.getElementById('navTabMapYield');
             const tabSpv = document.getElementById('navTabSpv');
+            const tabAdmin = document.getElementById('navTabAdmin');
             const billsView = document.getElementById('billsView');
             const calcView = document.getElementById('calculatorView');
             const mapYieldView = document.getElementById('mapYieldView');
             const spvView = document.getElementById('spvFinanceView');
+            const adminView = document.getElementById('adminView');
             const topActions = document.getElementById('calculatorTopActions');
             const mapTopActions = document.getElementById('mapYieldTopActions');
 
-            const inactiveCls = "inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
-            const activeCls = "inline-flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition shadow-sm bg-brand-600 text-white";
-
-            trendView.classList.add('hidden');
-            billsView.classList.add('hidden');
-            calcView.classList.add('hidden');
-            if (mapYieldView) mapYieldView.classList.add('hidden');
-            if (spvView) spvView.classList.add('hidden');
-            topActions.classList.add('hidden');
+            [trendView, billsView, calcView, mapYieldView, spvView, adminView].forEach(v => {
+                if (v) v.classList.add('hidden');
+            });
+            if (topActions) topActions.classList.add('hidden');
             if (mapTopActions) mapTopActions.classList.add('hidden');
 
-            tabTrend.className = inactiveCls;
-            tabBills.className = inactiveCls;
-            tabCalc.className = inactiveCls;
-            if (tabMapYield) tabMapYield.className = inactiveCls;
-            if (tabSpv) tabSpv.className = inactiveCls;
+            [tabTrend, tabBills, tabCalc, tabMapYield, tabSpv, tabAdmin].forEach(t => {
+                if (t) t.removeAttribute('aria-current');
+            });
 
             if (view === 'trends') {
-                trendView.classList.remove('hidden');
-                tabTrend.className = activeCls;
+                if (trendView) trendView.classList.remove('hidden');
+                if (tabTrend) tabTrend.setAttribute('aria-current', 'page');
                 PlantTrends.load();
             } else if (view === 'calculator') {
-                calcView.classList.remove('hidden');
-                tabCalc.className = activeCls;
-                topActions.classList.remove('hidden');
+                if (calcView) calcView.classList.remove('hidden');
+                if (tabCalc) tabCalc.setAttribute('aria-current', 'page');
+                if (topActions) topActions.classList.remove('hidden');
                 initOmCalculator();
             } else if (view === 'mapyield') {
                 if (mapYieldView) mapYieldView.classList.remove('hidden');
-                if (tabMapYield) tabMapYield.className = activeCls;
+                if (tabMapYield) tabMapYield.setAttribute('aria-current', 'page');
                 if (mapTopActions) mapTopActions.classList.remove('hidden');
                 refreshMapAndYieldAnalytics();
             } else if (view === 'spv') {
                 if (spvView) spvView.classList.remove('hidden');
-                if (tabSpv) tabSpv.className = activeCls;
+                if (tabSpv) tabSpv.setAttribute('aria-current', 'page');
                 if (typeof SpvFinance !== 'undefined') SpvFinance.load();
+            } else if (view === 'admin' && BillAuth.isAdmin()) {
+                if (adminView) adminView.classList.remove('hidden');
+                if (tabAdmin) tabAdmin.setAttribute('aria-current', 'page');
+                BillAuth.loadAdminConsole();
             } else {
-                billsView.classList.remove('hidden');
-                tabBills.className = activeCls;
+                if (billsView) billsView.classList.remove('hidden');
+                if (tabBills) tabBills.setAttribute('aria-current', 'page');
             }
             lucide.createIcons();
         }
