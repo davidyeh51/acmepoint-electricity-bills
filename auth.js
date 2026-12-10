@@ -1,11 +1,12 @@
 /**
  * ACMEPOINT Energy Services (6692) — 太陽能電費單與 SPV 財模決策平台
- * Google 帳號單一登入（Supabase Google OAuth）與角色權限管理模組
+ * Google 帳號單一登入（Google Identity Services + Supabase signInWithIdToken）
  * 管理者：davidyeh51@gmail.com / davidyeh@acmepointes.com；其餘 Google 帳號自動為「使用者」
  */
 (function (root) {
   'use strict';
 
+  const GOOGLE_CLIENT_ID = '383996846126-nnif0oek12u5iat0j61tst9hfsulv2t4.apps.googleusercontent.com';
   const ROLE_LABELS = {
     admin: 'ADMIN 管理者',
     user: 'USER 使用者',
@@ -47,6 +48,7 @@
     adminLoaded: false,
     _syncing: false,
     _listenerBound: false,
+    _gisInitialized: false,
 
     isGuest() {
       return !this.user || !this.profile || !this.profile.active;
@@ -89,6 +91,98 @@
       return data;
     },
 
+    initGoogleIdentityButton(attempt = 0) {
+      const container = document.getElementById('googleSignInBtnContainer');
+      const fallbackBtn = document.getElementById('googleLoginBtn');
+      if (!container) return;
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        if (attempt < 30) {
+          setTimeout(() => this.initGoogleIdentityButton(attempt + 1), 200);
+        }
+        return;
+      }
+
+      if (!this._gisInitialized) {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (resp) => this.handleGoogleCredentialResponse(resp),
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        this._gisInitialized = true;
+      }
+
+      container.innerHTML = '';
+      window.google.accounts.id.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        type: 'standard',
+        shape: 'rectangular',
+        text: 'signin_with',
+        logo_alignment: 'left',
+        width: 340,
+        locale: 'zh_TW',
+      });
+      if (fallbackBtn) fallbackBtn.hidden = true;
+    },
+
+    async handleGoogleCredentialResponse(response) {
+      const errEl = document.getElementById('gateErr');
+      if (!response || !response.credential) {
+        if (errEl) {
+          errEl.className = 'mc-err';
+          errEl.textContent = '未取得 Google 驗證憑證，請重新點擊登入。';
+        }
+        return;
+      }
+
+      if (errEl) {
+        errEl.className = 'mc-err ok';
+        errEl.textContent = 'Google 帳號驗證中，正在載入電費單管理系統…';
+      }
+
+      try {
+        const client = SupabaseBillService.getClient() || SupabaseBillService.init();
+        if (!client) throw new Error('Supabase 尚未就緒，請重新整理頁面。');
+
+        const { data, error } = await client.auth.signInWithIdToken({
+          provider: 'google',
+          token: response.credential,
+        });
+        if (error) throw error;
+        if (!data || !data.session) throw new Error('未能建立登入工作階段，請重試。');
+
+        const ok = await this.syncSession(data.session, true);
+        if (ok && typeof loadAllData === 'function') {
+          await loadAllData();
+        }
+        if (ok && typeof showToast === 'function') {
+          showToast(`歡迎回來，${this.profile?.email || 'Google 使用者'}（${this.isAdmin() ? '管理者' : '使用者'}）`);
+        }
+      } catch (err) {
+        console.error('Google ID Token login error:', err);
+        if (errEl) {
+          errEl.className = 'mc-err';
+          errEl.textContent = `Google 登入驗證失敗：${err.message || '請稍後再試'}`;
+        }
+      }
+    },
+
+    signInWithGoogle() {
+      const errEl = document.getElementById('gateErr');
+      if (window.google?.accounts?.id) {
+        this.initGoogleIdentityButton();
+        window.google.accounts.id.prompt();
+      } else {
+        if (errEl) {
+          errEl.className = 'mc-err';
+          errEl.textContent = 'Google 登入元件載入中，請稍候 1 秒再點擊…';
+        }
+        this.initGoogleIdentityButton(0);
+      }
+    },
+
     showGateScreen(errMsg = '') {
       this.user = null;
       this.profile = null;
@@ -104,8 +198,7 @@
         errEl.className = 'mc-err';
         errEl.textContent = errMsg || '';
       }
-      const btn = document.getElementById('googleLoginBtn');
-      if (btn) btn.disabled = false;
+      this.initGoogleIdentityButton(0);
     },
 
     applyPermissions(perms, config) {
@@ -189,9 +282,6 @@
         const app = document.getElementById('appView');
         if (shell) shell.hidden = true;
         if (app) app.hidden = false;
-        if (window.location.hash && window.location.hash.includes('access_token=')) {
-          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-        }
         return true;
       } catch (err) {
         console.warn('Google session sync failed:', err);
@@ -220,12 +310,8 @@
             this.showGateScreen('');
             return;
           }
-          if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
-            const wasGuest = this.isGuest();
-            const ok = await this.syncSession(session, event === 'SIGNED_IN' && wasGuest);
-            if (ok && wasGuest && typeof loadAllData === 'function') {
-              await loadAllData();
-            }
+          if (event === 'TOKEN_REFRESHED' && session) {
+            await this.syncSession(session, false);
           }
         });
       }
@@ -244,37 +330,11 @@
       }
     },
 
-    async signInWithGoogle() {
-      const btn = document.getElementById('googleLoginBtn');
-      const errEl = document.getElementById('gateErr');
-      if (btn) btn.disabled = true;
-      if (errEl) {
-        errEl.className = 'mc-err';
-        errEl.textContent = '正在導向 Google 帳號安全驗證頁面…';
-      }
-      try {
-        const client = SupabaseBillService.getClient() || SupabaseBillService.init();
-        if (!client) throw new Error('Supabase 尚未就緒，請重新整理頁面。');
-        const redirectTo = window.location.origin + window.location.pathname;
-        const { error } = await client.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo,
-            queryParams: { prompt: 'select_account' },
-          },
-        });
-        if (error) throw error;
-      } catch (err) {
-        if (errEl) {
-          errEl.className = 'mc-err';
-          errEl.textContent = err.message || '啟動 Google 登入失敗，請稍後再試。';
-        }
-        if (btn) btn.disabled = false;
-      }
-    },
-
     async logout() {
       try {
+        if (window.google?.accounts?.id) {
+          window.google.accounts.id.disableAutoSelect();
+        }
         const client = SupabaseBillService.getClient();
         if (client) await client.auth.signOut({ scope: 'local' });
       } catch {}
