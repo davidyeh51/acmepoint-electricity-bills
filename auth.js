@@ -1,17 +1,14 @@
 /**
  * ACMEPOINT Energy Services (6692) — 太陽能電費單與 SPV 財模決策平台
- * 60 天強制輪替網路金鑰驗證模組（取代傳統帳號管理）
- * 對接 Supabase Edge Function: bill-account-admin (v3)
+ * Google 帳號單一登入（Supabase Google OAuth）與角色權限管理模組
+ * 管理者：davidyeh51@gmail.com / davidyeh@acmepointes.com；其餘 Google 帳號自動為「使用者」
  */
 (function (root) {
   'use strict';
 
-  const GATE_STORAGE_KEY = 'ACME_BILLS_GATE_TOKEN_V1';
   const ROLE_LABELS = {
-    owner: 'OWNER 最高擁有者',
-    admin: 'ADMIN 管理員',
-    member: 'MEMBER 團隊成員',
-    viewer: 'VIEWER 唯讀檢視',
+    admin: 'ADMIN 管理者',
+    user: 'USER 使用者',
   };
 
   const esc = (s) =>
@@ -22,20 +19,6 @@
       '"': '&quot;',
       "'": '&#39;',
     }[c]));
-
-  const twDate = (v) => {
-    if (!v) return '—';
-    try {
-      return new Date(v).toLocaleDateString('zh-TW', {
-        timeZone: 'Asia/Taipei',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      });
-    } catch {
-      return String(v);
-    }
-  };
 
   const twFull = (v) => {
     if (!v) return '—';
@@ -52,32 +35,18 @@
   const BillAuth = {
     profile: null,
     user: null,
+    session: null,
     permissions: {
-      role: 'viewer',
+      role: 'user',
       is_owner: false,
       is_admin: false,
-      can_manage_keys: false,
-      can_rotate: false,
-      can_export: false,
-      can_edit: false,
+      can_export: true,
+      can_edit: true,
     },
-    rotation: null,
     portalConfig: {},
     adminLoaded: false,
-
-    getGateToken() {
-      return sessionStorage.getItem(GATE_STORAGE_KEY) || localStorage.getItem(GATE_STORAGE_KEY) || '';
-    },
-
-    setGateToken(tok) {
-      if (tok) {
-        sessionStorage.setItem(GATE_STORAGE_KEY, tok);
-        localStorage.setItem(GATE_STORAGE_KEY, tok);
-      } else {
-        sessionStorage.removeItem(GATE_STORAGE_KEY);
-        localStorage.removeItem(GATE_STORAGE_KEY);
-      }
-    },
+    _syncing: false,
+    _listenerBound: false,
 
     isGuest() {
       return !this.user || !this.profile || !this.profile.active;
@@ -88,26 +57,32 @@
     },
 
     getDisplayName() {
-      if (this.isGuest()) return '未解鎖';
-      return `${this.profile.label || '已驗證金鑰'} · ${ROLE_LABELS[this.permissions.role] || this.permissions.role}`;
+      if (this.isGuest()) return '未登入';
+      return `${this.profile.email || this.profile.display_name || 'Google 使用者'} · ${ROLE_LABELS[this.permissions.role] || this.permissions.role}`;
     },
 
     requireUser() {
       if (this.isGuest()) {
-        this.showGateScreen('請先輸入有效網路金鑰解鎖系統。');
-        throw new Error('請先輸入有效網路金鑰解鎖系統。');
+        this.showGateScreen('請先使用 Google 帳號登入系統。');
+        throw new Error('請先使用 Google 帳號登入系統。');
       }
     },
 
     async apiCall(body) {
       const cfg = SupabaseBillService.getStoredConfig();
-      const gt = this.getGateToken();
-      const hdrs = { 'Content-Type': 'application/json', apikey: cfg.anonKey };
-      if (gt) hdrs['x-bill-gate'] = gt;
+      const client = SupabaseBillService.getClient() || SupabaseBillService.init();
+      const { data: sessData } = client ? await client.auth.getSession() : { data: null };
+      const jwt = sessData?.session?.access_token || this.session?.access_token || '';
+      if (!jwt) throw new Error('請先使用 Google 帳號登入系統。');
+
       const resp = await fetch(`${cfg.url}/functions/v1/bill-account-admin`, {
         method: 'POST',
-        headers: hdrs,
-        body: JSON.stringify({ ...body, gate_token: gt }),
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${jwt}`,
+        },
+        body: JSON.stringify(body),
       });
       const data = await resp.json().catch(() => ({ error: '伺服器回應格式錯誤' }));
       if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
@@ -117,6 +92,7 @@
     showGateScreen(errMsg = '') {
       this.user = null;
       this.profile = null;
+      this.session = null;
       this.adminLoaded = false;
       document.documentElement.classList.remove('authenticated');
       const shell = document.getElementById('authShell');
@@ -128,77 +104,17 @@
         errEl.className = 'mc-err';
         errEl.textContent = errMsg || '';
       }
-      const inp = document.getElementById('gateKeyInput');
-      if (inp) {
-        inp.value = '';
-        setTimeout(() => inp.focus(), 50);
-      }
-    },
-
-    renderRotationStatus(rot) {
-      if (!rot) return;
-      this.rotation = rot;
-      const chip = document.getElementById('keyCycleChip');
-      const txt = document.getElementById('keyCycleText');
-      const sched = document.getElementById('rotationScheduleText');
-      const alertWrap = document.getElementById('rotationAlertWrap');
-      const alertBox = document.getElementById('rotationAlertBox');
-      const alertMsg = document.getElementById('rotationAlertMsg');
-      const metaBox = document.getElementById('rotateMetaBox');
-
-      const rotatedDate = twDate(rot.rotated_at);
-      const dueDate = twDate(rot.due_at);
-      const rem = Number(rot.days_remaining ?? 0);
-
-      if (sched) {
-        sched.textContent = `🔑 60 天強制輪替週期：啟用 ${rotatedDate} · 到期 ${dueDate}（尚餘 ${Math.max(0, rem)} 天）`;
-      }
-
-      if (chip && txt) {
-        if (rot.is_overdue) {
-          chip.className = 'key-cycle-chip overdue';
-          txt.textContent = `金鑰已逾 60 天（逾期 ${Math.abs(rem)} 天）`;
-        } else if (rot.should_remind) {
-          chip.className = 'key-cycle-chip warn';
-          txt.textContent = `60 天變更倒數：剩 ${rem} 天`;
-        } else {
-          chip.className = 'key-cycle-chip';
-          txt.textContent = `60 天變更倒數：尚餘 ${rem} 天`;
-        }
-      }
-
-      if (alertWrap && alertBox && alertMsg) {
-        if (rot.is_overdue) {
-          alertBox.className = 'rotation-alert-box overdue';
-          alertMsg.innerHTML = `<strong>⚠️ 60 天金鑰定期變更提醒（已屆期）：</strong>目前網路金鑰自 ${esc(rotatedDate)} 啟用已超過 60 天（到期日 ${esc(dueDate)}）。請立即輪替更新。`;
-          alertWrap.hidden = false;
-        } else if (rot.should_remind) {
-          alertBox.className = 'rotation-alert-box';
-          alertMsg.innerHTML = `<strong>🔔 60 天金鑰定期變更提醒：</strong>目前網路金鑰將於 <strong>${esc(dueDate)}</strong> 屆滿並自動鎖定（僅剩 <strong>${rem} 天</strong>）。請提前完成輪替。`;
-          alertWrap.hidden = false;
-        } else {
-          alertWrap.hidden = true;
-        }
-      }
-
-      if (metaBox) {
-        metaBox.innerHTML = `
-          <div><strong>目前金鑰識別：</strong><span class="mono-code">${esc(rot.key_hint)}</span>（${esc(rot.label)}）</div>
-          <div><strong>上次變更日期：</strong>${esc(rotatedDate)}（已使用 ${rot.days_elapsed} 天）</div>
-          <div><strong>60 天強制到期日：</strong>${esc(dueDate)}（尚餘 <strong>${rem} 天</strong>）</div>
-        `;
-      }
+      const btn = document.getElementById('googleLoginBtn');
+      if (btn) btn.disabled = false;
     },
 
     applyPermissions(perms, config) {
       this.permissions = {
-        role: 'viewer',
+        role: 'user',
         is_owner: false,
         is_admin: false,
-        can_manage_keys: false,
-        can_rotate: false,
-        can_export: false,
-        can_edit: false,
+        can_export: true,
+        can_edit: true,
         ...(perms || {}),
       };
       this.portalConfig = config || {};
@@ -206,24 +122,35 @@
       const badge = document.getElementById('roleBadge');
       if (badge) {
         badge.textContent = ROLE_LABELS[this.permissions.role] || String(this.permissions.role).toUpperCase();
-        badge.className = 'role-pill ' + this.permissions.role;
+        badge.className = 'role-pill ' + (this.permissions.is_admin ? 'owner' : 'member');
+      }
+
+      const idChip = document.getElementById('userIdentityText');
+      if (idChip && this.profile) {
+        idChip.textContent = this.profile.email || this.profile.display_name || 'Google 使用者';
+      }
+
+      const avatarEl = document.getElementById('userAvatarImg');
+      if (avatarEl) {
+        if (this.profile && this.profile.avatar_url) {
+          avatarEl.src = this.profile.avatar_url;
+          avatarEl.hidden = false;
+        } else {
+          avatarEl.hidden = true;
+        }
       }
 
       const tabAdmin = document.getElementById('navTabAdmin');
       if (tabAdmin) tabAdmin.hidden = !this.permissions.is_admin;
 
-      const rotBtn = document.getElementById('openRotateModal');
-      if (rotBtn) rotBtn.hidden = !this.permissions.can_rotate;
-
-      const alertRotBtn = document.getElementById('alertRotateBtn');
-      if (alertRotBtn) alertRotBtn.hidden = !this.permissions.can_rotate;
-
-      const optOwner = document.getElementById('admOptOwner');
-      if (optOwner) optOwner.hidden = !this.permissions.is_owner;
-
       const noticeText = document.getElementById('noticeText');
       if (noticeText && this.portalConfig.portal_notice) {
         noticeText.textContent = this.portalConfig.portal_notice;
+      }
+
+      const authStatusText = document.getElementById('authStatusText');
+      if (authStatusText && this.profile) {
+        authStatusText.textContent = `Google 帳號驗證：${this.profile.email || ''}（${this.permissions.is_admin ? '系統管理者' : '一般使用者'}）`;
       }
 
       const driveLink = document.getElementById('driveFolderLink');
@@ -241,193 +168,129 @@
       });
     },
 
-    async applyUnlockedPayload(res) {
-      const client = SupabaseBillService.getClient() || SupabaseBillService.init();
-      if (client && res.session && res.session.access_token && res.session.refresh_token) {
-        const { data, error } = await client.auth.setSession({
-          access_token: res.session.access_token,
-          refresh_token: res.session.refresh_token,
-        });
-        if (error) {
-          console.warn('Supabase session attach note:', error.message);
-        }
-        this.user = (data && data.user) || { id: 'key-session', email: 'key-session@acmepoint.internal' };
-      } else {
-        this.user = { id: 'key-session', email: 'key-session@acmepoint.internal' };
-      }
-
-      const isAdmin = Boolean(res.permissions && res.permissions.is_admin);
-      this.profile = {
-        active: true,
-        role: isAdmin ? 'admin' : 'user',
-        scope: (res.permissions && res.permissions.role) || 'member',
-        label: res.key_label || '網路金鑰',
-        username: res.key_label || '網路金鑰',
-      };
-
-      this.applyPermissions(res.permissions, res.config);
-      this.renderRotationStatus(res.rotation);
-
-      document.documentElement.classList.add('authenticated');
-      const shell = document.getElementById('authShell');
-      const app = document.getElementById('appView');
-      if (shell) shell.hidden = true;
-      if (app) app.hidden = false;
-    },
-
-    async init() {
-      SupabaseBillService.init();
-      const existingToken = this.getGateToken();
-      if (!existingToken) {
+    async syncSession(session, logLogin = false) {
+      if (!session || !session.user) {
         this.showGateScreen('');
         return false;
       }
+      if (this._syncing) return !this.isGuest();
+      this._syncing = true;
       try {
-        const res = await this.apiCall({ action: 'gate_status' });
-        if (!res.valid) {
-          this.setGateToken('');
-          this.showGateScreen('通行憑證已過期或金鑰已更新，請重新輸入網路存取金鑰。');
-          return false;
+        this.session = session;
+        const res = await this.apiCall({ action: 'sync_google_session', log_login: logLogin });
+        this.user = session.user;
+        this.profile = {
+          ...res.profile,
+          active: true,
+        };
+        this.applyPermissions(res.permissions, res.config);
+        document.documentElement.classList.add('authenticated');
+        const shell = document.getElementById('authShell');
+        const app = document.getElementById('appView');
+        if (shell) shell.hidden = true;
+        if (app) app.hidden = false;
+        if (window.location.hash && window.location.hash.includes('access_token=')) {
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
         }
-        await this.applyUnlockedPayload(res);
         return true;
       } catch (err) {
-        console.warn('Gate validation error:', err);
-        this.setGateToken('');
-        this.showGateScreen('無法驗證通行憑證，請重新輸入網路存取金鑰。');
+        console.warn('Google session sync failed:', err);
+        try {
+          const client = SupabaseBillService.getClient();
+          if (client) await client.auth.signOut({ scope: 'local' });
+        } catch {}
+        this.showGateScreen(err.message || '無法驗證 Google 登入狀態，請重新登入。');
+        return false;
+      } finally {
+        this._syncing = false;
+      }
+    },
+
+    async init() {
+      const client = SupabaseBillService.init();
+      if (!client) {
+        this.showGateScreen('Supabase 連線初始化失敗，請重新整理頁面。');
+        return false;
+      }
+
+      if (!this._listenerBound) {
+        this._listenerBound = true;
+        client.auth.onAuthStateChange(async (event, session) => {
+          if (event === 'SIGNED_OUT') {
+            this.showGateScreen('');
+            return;
+          }
+          if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
+            const wasGuest = this.isGuest();
+            const ok = await this.syncSession(session, event === 'SIGNED_IN' && wasGuest);
+            if (ok && wasGuest && typeof loadAllData === 'function') {
+              await loadAllData();
+            }
+          }
+        });
+      }
+
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error || !data || !data.session) {
+          this.showGateScreen('');
+          return false;
+        }
+        return await this.syncSession(data.session, false);
+      } catch (err) {
+        console.warn('Auth init note:', err);
+        this.showGateScreen('');
         return false;
       }
     },
 
-    async unlock(event) {
-      if (event) event.preventDefault();
-      const inp = document.getElementById('gateKeyInput');
-      const btn = document.getElementById('gateBtn');
+    async signInWithGoogle() {
+      const btn = document.getElementById('googleLoginBtn');
       const errEl = document.getElementById('gateErr');
-      const rawKey = String(inp ? inp.value : '').trim();
-      if (!rawKey) return;
-
       if (btn) btn.disabled = true;
       if (errEl) {
         errEl.className = 'mc-err';
-        errEl.textContent = '驗證網路金鑰與簽發資料庫憑證中…';
+        errEl.textContent = '正在導向 Google 帳號安全驗證頁面…';
       }
-
       try {
-        const res = await this.apiCall({ action: 'verify_key', access_key: rawKey });
-        this.setGateToken(res.gate_token);
-        await this.applyUnlockedPayload(res);
-        if (inp) inp.value = '';
-        if (errEl) errEl.textContent = '';
-        if (typeof showToast === 'function') {
-          showToast(`已解鎖：${res.key_label}（尚餘 ${res.rotation?.days_remaining ?? 60} 天）`);
-        }
-        if (typeof loadAllData === 'function') {
-          await loadAllData();
-        }
+        const client = SupabaseBillService.getClient() || SupabaseBillService.init();
+        if (!client) throw new Error('Supabase 尚未就緒，請重新整理頁面。');
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo,
+            queryParams: { prompt: 'select_account' },
+          },
+        });
+        if (error) throw error;
       } catch (err) {
         if (errEl) {
           errEl.className = 'mc-err';
-          errEl.textContent = err.message || '網路金鑰驗證失敗，請重新輸入。';
+          errEl.textContent = err.message || '啟動 Google 登入失敗，請稍後再試。';
         }
-      } finally {
         if (btn) btn.disabled = false;
       }
     },
 
     async logout() {
-      this.setGateToken('');
       try {
         const client = SupabaseBillService.getClient();
         if (client) await client.auth.signOut({ scope: 'local' });
       } catch {}
       this.showGateScreen('');
       if (typeof showToast === 'function') {
-        showToast('已安全鎖定並登出系統。');
+        showToast('已安全登出 Google 帳號。');
       }
     },
 
-    // ── 60-Day Key Rotation Modal ──
-    generateStrongKey(prefix = 'BILL') {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const seg = (n) => {
-        const arr = new Uint8Array(n);
-        crypto.getRandomValues(arr);
-        return Array.from(arr, (x) => chars[x % chars.length]).join('');
-      };
-      return `${prefix}-${seg(4)}-${seg(4)}`;
-    },
-
-    openRotateModal() {
-      const modal = document.getElementById('rotateModal');
-      if (!modal) return;
-      const err = document.getElementById('rotateModalErr');
-      if (err) { err.className = 'mc-err'; err.textContent = ''; }
-      const f = document.getElementById('rotateModalForm');
-      if (f) f.reset();
-      modal.hidden = false;
-      const cur = document.getElementById('curKeyInput');
-      if (cur) setTimeout(() => cur.focus(), 40);
-    },
-
-    closeRotateModal() {
-      const modal = document.getElementById('rotateModal');
-      if (modal) modal.hidden = true;
-    },
-
-    fillRandomRotateKey() {
-      const k = this.generateStrongKey('BILL');
-      const i1 = document.getElementById('newKeyInput1');
-      const i2 = document.getElementById('newKeyInput2');
-      if (i1) i1.value = k;
-      if (i2) i2.value = k;
-    },
-
-    async submitRotateKey(event) {
-      if (event) event.preventDefault();
-      const cur = String(document.getElementById('curKeyInput')?.value || '').trim();
-      const k1 = String(document.getElementById('newKeyInput1')?.value || '').trim();
-      const k2 = String(document.getElementById('newKeyInput2')?.value || '').trim();
-      const err = document.getElementById('rotateModalErr');
-      const btn = document.getElementById('rotateModalSubmit');
-
-      if (k1 !== k2) {
-        if (err) { err.className = 'mc-err'; err.textContent = '兩次輸入的新金鑰不一致，請重新確認。'; }
-        return;
-      }
-
-      if (btn) btn.disabled = true;
-      if (err) { err.className = 'mc-err'; err.textContent = '正在加密更新 60 天網路金鑰…'; }
-
-      try {
-        const res = await this.apiCall({
-          action: 'rotate_key',
-          current_key: cur,
-          new_key: k1,
-        });
-        this.setGateToken(res.gate_token);
-        this.applyPermissions(res.permissions, this.portalConfig);
-        this.renderRotationStatus(res.rotation);
-        if (err) {
-          err.className = 'mc-err ok';
-          err.textContent = `金鑰變更成功！新金鑰已啟用並重設 60 天週期（到期日：${twDate(res.rotation?.due_at)}）。請立即妥善記錄新金鑰：${k1}`;
-        }
-        this.adminLoaded = false;
-        if (typeof showToast === 'function') showToast('60 天網路金鑰已輪替更新，舊金鑰已立即失效。');
-      } catch (e) {
-        if (err) { err.className = 'mc-err'; err.textContent = e.message || '輪替失敗'; }
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    },
-
-    // ── Exhibit 06: Admin Console (Key Registry, Portal Config, Audit Logs) ──
+    // ── Exhibit 06: Admin Console (Google Users, Portal Config, Audit Logs) ──
     async loadAdminConsole(force = false) {
       if (!this.isAdmin()) return;
       if (this.adminLoaded && !force) return;
-      const keysTbody = document.getElementById('admKeysTbody');
+      const usersTbody = document.getElementById('admUsersTbody');
       const logsTbody = document.getElementById('admLogsTbody');
-      if (keysTbody) keysTbody.innerHTML = '<tr><td colspan="9" style="color:var(--mute)">載入金鑰清冊中…</td></tr>';
+      if (usersTbody) usersTbody.innerHTML = '<tr><td colspan="6" style="color:var(--mute)">載入 Google 使用者名錄中…</td></tr>';
 
       try {
         const res = await this.apiCall({ action: 'admin_overview' });
@@ -438,38 +301,32 @@
         if (driveInput) driveInput.value = res.config?.drive_folder_url || '';
         if (noticeInput) noticeInput.value = res.config?.portal_notice || '';
 
-        if (keysTbody) {
-          const rows = res.keys || [];
+        if (usersTbody) {
+          const rows = res.users || [];
           if (!rows.length) {
-            keysTbody.innerHTML = '<tr><td colspan="9" style="color:var(--mute)">尚無金鑰資料</td></tr>';
+            usersTbody.innerHTML = '<tr><td colspan="6" style="color:var(--mute)">尚無已登入之 Google 使用者</td></tr>';
           } else {
-            keysTbody.innerHTML = rows
-              .map((k) => {
-                const expDate = twDate(k.expires_at);
-                const remDays = k.expires_at ? Math.ceil((Date.parse(k.expires_at) - Date.now()) / 86400000) : 60;
-                const expTag = remDays <= 0
-                  ? `<span style="color:var(--t-danger);font-weight:700">${esc(expDate)}（已過期）</span>`
-                  : remDays <= 7
-                  ? `<span style="color:var(--t-warning);font-weight:700">${esc(expDate)}（剩 ${remDays} 天）</span>`
-                  : `${esc(expDate)}（剩 ${remDays} 天）`;
-                const statusBadge = k.enabled
+            usersTbody.innerHTML = rows
+              .map((u) => {
+                const roleBadge = u.role === 'admin'
+                  ? '<span class="role-pill owner">ADMIN 管理者</span>'
+                  : '<span class="role-pill member">USER 使用者</span>';
+                const statusBadge = u.active
                   ? '<span class="status-badge on">啟用中</span>'
                   : '<span class="status-badge off">已停用</span>';
-                const currentTag = k.is_current ? ' <span class="mono-code">目前使用中</span>' : '';
-                const actions = k.is_current
-                  ? '<button type="button" class="mc-link" onclick="BillAuth.openRotateModal()">輪替金鑰</button>'
-                  : `<button type="button" class="mc-link" onclick="BillAuth.toggleKey('${esc(k.id)}', ${!k.enabled})">${k.enabled ? '停用' : '啟用'}</button> · <button type="button" class="mc-link" style="color:var(--t-danger)" onclick="BillAuth.deleteKey('${esc(k.id)}')">刪除</button>`;
+                const selfTag = u.is_self ? ' <span class="mono-code">目前登入</span>' : '';
+                const fixedTag = u.is_fixed_admin ? ' <span class="mono-code">預設最高管理者</span>' : '';
+                const actions = (u.is_fixed_admin || u.is_self)
+                  ? '<span style="color:var(--mute);font-size:12px">受保護管理者</span>'
+                  : `<button type="button" class="mc-link" onclick="BillAuth.updateUser('${esc(u.user_id)}', { role: '${u.role === 'admin' ? 'user' : 'admin'}' })">${u.role === 'admin' ? '改為使用者' : '升為管理者'}</button> · <button type="button" class="mc-link" style="color:${u.active ? 'var(--t-danger)' : 'var(--acme-emerald)'}" onclick="BillAuth.updateUser('${esc(u.user_id)}', { active: ${!u.active} })">${u.active ? '停用' : '啟用'}</button>`;
 
                 return `<tr>
-                  <td><strong>${esc(k.label)}</strong>${currentTag}</td>
-                  <td><span class="mono-code">${esc(k.key_hint)}</span></td>
-                  <td><span class="role-pill ${esc(k.scope)}">${esc(k.scope.toUpperCase())}</span></td>
-                  <td>${k.can_export ? '允許' : '停用'}</td>
-                  <td>${k.can_edit ? '允許' : '唯讀'}</td>
-                  <td style="font-variant-numeric:tabular-nums">${k.usage_count || 0}</td>
-                  <td>${k.last_used_at ? esc(twFull(k.last_used_at)) : '尚未登入'}</td>
-                  <td>${expTag}</td>
-                  <td>${statusBadge} &nbsp; ${actions}</td>
+                  <td><strong>${esc(u.email)}</strong>${selfTag}${fixedTag}</td>
+                  <td>${esc(u.display_name || '—')}</td>
+                  <td>${roleBadge}</td>
+                  <td>${statusBadge}</td>
+                  <td style="white-space:nowrap;font-variant-numeric:tabular-nums">${u.last_sign_in_at ? esc(twFull(u.last_sign_in_at)) : '—'}</td>
+                  <td>${actions}</td>
                 </tr>`;
               })
               .join('');
@@ -493,67 +350,16 @@
           }
         }
       } catch (e) {
-        if (keysTbody) {
-          keysTbody.innerHTML = `<tr><td colspan="9" style="color:var(--t-danger)">載入失敗：${esc(e.message)}</td></tr>`;
+        if (usersTbody) {
+          usersTbody.innerHTML = `<tr><td colspan="6" style="color:var(--t-danger)">載入失敗：${esc(e.message)}</td></tr>`;
         }
       }
     },
 
-    async createKey(event) {
-      if (event) event.preventDefault();
-      const errEl = document.getElementById('admKeyErr');
-      const revEl = document.getElementById('admKeyReveal');
-      const btn = document.getElementById('admCreateKeyBtn');
-      if (errEl) { errEl.className = 'mc-err'; errEl.textContent = ''; }
-      if (revEl) revEl.hidden = true;
-      if (btn) btn.disabled = true;
-
+    async updateUser(userId, patch) {
       try {
-        const payload = {
-          action: 'create_access_key',
-          label: document.getElementById('admKeyLabel')?.value || '',
-          scope: document.getElementById('admKeyScope')?.value || 'member',
-          raw_key: document.getElementById('admKeyCustom')?.value || '',
-          expires_days: Number(document.getElementById('admKeyDays')?.value || 60),
-          enforce_expiry: Boolean(document.getElementById('admKeyEnforce')?.checked ?? true),
-          can_export: Boolean(document.getElementById('admKeyExport')?.checked ?? true),
-          can_edit: Boolean(document.getElementById('admKeyEdit')?.checked ?? true),
-        };
-        const res = await this.apiCall(payload);
-        if (revEl) {
-          revEl.hidden = false;
-          revEl.innerHTML = `
-            <div><strong>✅ 已發行全新 60 天網路金鑰（僅顯示一次，請立即複製交付）：</strong></div>
-            <code>${esc(res.plaintext_key)}</code>
-            <div style="font-size:12px;margin-top:4px">標籤：${esc(res.key.label)} · 等級：${esc(res.key.scope.toUpperCase())} · 到期日：${esc(twDate(res.key.expires_at))}</div>
-          `;
-        }
-        document.getElementById('admCreateKeyForm')?.reset();
-        const daysInp = document.getElementById('admKeyDays');
-        if (daysInp) daysInp.value = '60';
-        await this.loadAdminConsole(true);
-      } catch (e) {
-        if (errEl) { errEl.className = 'mc-err'; errEl.textContent = e.message || '發行失敗'; }
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    },
-
-    async toggleKey(id, enabled) {
-      try {
-        await this.apiCall({ action: 'update_access_key', id, enabled });
-        if (typeof showToast === 'function') showToast(enabled ? '已重新啟用該網路金鑰。' : '已立即停用該網路金鑰。');
-        await this.loadAdminConsole(true);
-      } catch (e) {
-        if (typeof showToast === 'function') showToast(e.message, true);
-      }
-    },
-
-    async deleteKey(id) {
-      if (!confirm('確定要永久刪除此網路金鑰嗎？刪除後將無法復原。')) return;
-      try {
-        await this.apiCall({ action: 'delete_access_key', id });
-        if (typeof showToast === 'function') showToast('已刪除該網路金鑰。');
+        await this.apiCall({ action: 'update_user', user_id: userId, ...patch });
+        if (typeof showToast === 'function') showToast('已更新使用者權限設定。');
         await this.loadAdminConsole(true);
       } catch (e) {
         if (typeof showToast === 'function') showToast(e.message, true);

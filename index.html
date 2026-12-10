@@ -51,9 +51,9 @@
     <!-- Tesseract.js for Browser OCR of Scanned Bills -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <!-- Audited Bills Standard Database Module -->
-    <script src="audited-bills-data.js?v=20261124.1"></script>
+    <script src="audited-bills-data.js?v=20261210.1"></script>
     <script src="supabase-client.js?v=20261111.4"></script>
-    <script src="auth.js?v=20261124.1"></script>
+    <script src="auth.js?v=20261210.1"></script>
     <script src="trends-core.js?v=20261030.2"></script>
     <script src="plant-trends.js?v=20261111.1"></script>
     <link rel="stylesheet" href="trends.css?v=20261124.1">
@@ -98,7 +98,7 @@
 <div class="brand-stripe" aria-hidden="true"></div>
 
 <!-- ====================================================================== -->
-<!-- UNIFIED SINGLE-STEP 60-DAY NETWORK ACCESS KEY UNLOCK GATE              -->
+<!-- UNIFIED GOOGLE ACCOUNT SSO SIGN-IN GATE                                -->
 <!-- ====================================================================== -->
 <section class="gate-shell" id="authShell" hidden>
   <aside class="gate-brand">
@@ -111,7 +111,7 @@
     <div class="gate-mid">
       <p class="gate-kicker">ACMEPOINT EXECUTIVE REVENUE &amp; SPV INTELLIGENCE</p>
       <h1>太陽能電費單與<br>SPV 財務決策平台</h1>
-      <p class="gate-lead">進金生能源服務股份有限公司（ACMEPOINT Energy Services）內部專用電費單與資產財模追蹤系統。整合台電躉購電費單智能辨識、維運請款試算、區鄉鎮峰瓦值基準、長期收益趨勢與 SPV 財務模型，採統一網路金鑰加密解鎖與 60 天強制輪替機制。</p>
+      <p class="gate-lead">進金生能源服務股份有限公司（ACMEPOINT Energy Services）內部專用電費單與資產財模追蹤系統。整合台電躉購電費單智能辨識、維運請款試算、區鄉鎮峰瓦值基準、長期收益趨勢與 SPV 財務模型，採 Google 帳號單一登入與資料庫行級安全（RLS）權限控管。</p>
       <div class="pillars">
         <span class="pillar"><strong>01</strong>電費單智能辨識</span>
         <span class="pillar"><strong>02</strong>維運請款試算 O&amp;M</span>
@@ -121,7 +121,7 @@
       </div>
       <div class="cred-grid">
         <div class="cred-item"><small>品質與維運標竿</small><span>德國萊因 TÜV 太陽光電維運 AAA 級認證</span></div>
-        <div class="cred-item"><small>資訊安全規範</small><span>CONFIDENTIAL · 網路金鑰解鎖 ＋ 60 天強制更換</span></div>
+        <div class="cred-item"><small>資訊安全規範</small><span>CONFIDENTIAL · Google SSO 驗證 ＋ 資料庫 RLS 分級權限</span></div>
       </div>
     </div>
     <div class="gate-bot">
@@ -132,20 +132,22 @@
 
   <div class="gate-panel">
     <div class="gate-card">
-      <span class="gate-badge">CONFIDENTIAL · 60-DAY ACCESS KEY GATE</span>
-      <h2>網路存取金鑰解鎖</h2>
-      <p class="gate-desc">本系統已全面改採「網路存取金鑰（Access Key）」取代傳統帳號密碼管理。請輸入進金生能源授權之網路金鑰直接解鎖進入平台。</p>
-      <form id="gateForm" onsubmit="BillAuth.unlock(event)" autocomplete="off">
-        <label class="mc-field">
-          <span class="lbl">網路存取金鑰（Access Key）</span>
-          <input id="gateKeyInput" class="mono" type="password" placeholder="請輸入授權網路金鑰（例如 BILL-XXXX-XXXX）" required autocomplete="off">
-        </label>
-        <button class="mc-btn mc-btn-full" id="gateBtn" type="submit">驗證金鑰並解鎖系統</button>
-        <p class="mc-err" id="gateErr" role="alert"></p>
-      </form>
+      <span class="gate-badge">CONFIDENTIAL · GOOGLE SSO GATE</span>
+      <h2>Google 帳號安全登入</h2>
+      <p class="gate-desc">請使用您的 Google 帳號登入系統。系統將自動依據您的 Google Email 核對授權角色（管理者／使用者），未登入前所有電費單與 PDF 檔案皆受資料庫 RLS 保護。</p>
+      <button class="mc-btn mc-btn-full" id="googleLoginBtn" type="button" onclick="BillAuth.signInWithGoogle()" style="background:#FFFFFF;color:#051C2C;border:1.5px solid #051C2C;gap:10px;padding:12px 20px;">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>使用 Google 帳號登入</span>
+      </button>
+      <p class="mc-err" id="gateErr" role="alert"></p>
       <div class="sec-note">
         <span>🔒</span>
-        <span><b>60 天網路金鑰強制輪替規範：</b>所有金鑰皆以隨機鹽值 SHA-256 加密儲存於 Supabase 後端，每 60 天自動屆期強制更換；未通過驗證前，資料庫行級安全（RLS）與私人 PDF 儲存桶將阻斷一切匿名查詢。</span>
+        <span><b>權限分級規範：</b>指定管理者帳號登入後具備完整資料刪除、人員權限調整與系統設定權限；其他同仁以 Google 帳號登入後即自動取得「使用者」權限，可進行查詢、上傳、試算與匯出報表。</span>
       </div>
     </div>
   </div>
@@ -172,33 +174,25 @@
                 <button class="mc-tab" id="navTabMapYield" onclick="switchMainView('mapyield')">案場地圖與峰瓦值</button>
                 <button class="mc-tab" id="navTabTrends" onclick="switchMainView('trends')">發電與收益趨勢</button>
                 <button class="mc-tab" id="navTabSpv" onclick="switchMainView('spv')">建坤 SPV 財模</button>
-                <button class="mc-tab" id="navTabAdmin" onclick="switchMainView('admin')" hidden>金鑰後台管理</button>
+                <button class="mc-tab" id="navTabAdmin" onclick="switchMainView('admin')" hidden>權限後台管理</button>
                 <a class="mc-tab dl-tab" id="driveFolderLink" href="#" target="_blank" rel="noopener" hidden>電費單雲端資料夾 ↗</a>
             </nav>
 
             <div class="user-bar">
-                <span class="role-pill" id="roleBadge" title="目前網路金鑰授權等級">OWNER</span>
-                <div class="key-cycle-chip" id="keyCycleChip" title="每 60 天強制更換一次網路金鑰">
-                    <i class="key-dot"></i>
-                    <span id="keyCycleText">60 天變更倒數：檢查中</span>
+                <span class="role-pill" id="roleBadge" title="目前帳號角色等級">USER 使用者</span>
+                <div class="key-cycle-chip" id="userIdentityChip" title="目前登入之 Google 帳號">
+                    <img id="userAvatarImg" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover" hidden>
+                    <span id="userIdentityText">載入中…</span>
                 </div>
-                <button class="hdr-link" id="openRotateModal" type="button" onclick="BillAuth.openRotateModal()" hidden>變更金鑰</button>
-                <button class="hdr-link" id="logout" type="button" onclick="BillAuth.logout()">鎖定離開</button>
+                <button class="hdr-link" id="logout" type="button" onclick="BillAuth.logout()">登出</button>
             </div>
         </header>
     </div>
 
     <div class="notice-bar" id="noticeBar">
         <div class="notice-inner">
-            <div><span class="notice-tag">CONFIDENTIAL</span><span id="noticeText">進金生能源服務內部太陽能電費單與 SPV 財模機密資料庫（CONFIDENTIAL）。採統一網路金鑰解鎖，每 60 天強制更換一次。</span></div>
-            <div id="rotationScheduleText" style="font-size:12px;color:#BFD8F0"></div>
-        </div>
-    </div>
-
-    <div class="rotation-alert" id="rotationAlertWrap" hidden>
-        <div class="rotation-alert-box" id="rotationAlertBox">
-            <div id="rotationAlertMsg"></div>
-            <button class="mc-btn mc-btn-sm" id="alertRotateBtn" type="button" onclick="BillAuth.openRotateModal()">立即變更金鑰（重設 60 天週期）</button>
+            <div><span class="notice-tag">CONFIDENTIAL</span><span id="noticeText">進金生能源服務內部太陽能電費單與 SPV 財模機密資料庫（CONFIDENTIAL）。採 Google 帳號單一登入驗證與資料庫行級安全（RLS）保護。</span></div>
+            <div id="authStatusText" style="font-size:12px;color:#BFD8F0"></div>
         </div>
     </div>
 
@@ -989,59 +983,30 @@
     <div id="spvFinanceRoot" class="space-y-6"></div>
 </div>
 
-<!-- ==================== VIEW 6: ACCESS KEY ADMIN CONSOLE ==================== -->
+<!-- ==================== VIEW 6: GOOGLE USER & GOVERNANCE ADMIN CONSOLE ==================== -->
 <section id="adminView" class="hidden space-y-6">
     <div class="exhibit-bar">
         <div class="exhibit-head">
-            <p class="exhibit">EXHIBIT 06 · ACCESS KEY &amp; SECURITY GOVERNANCE</p>
-            <h1 class="mc-title">60 天網路金鑰管理與安全稽核後台</h1>
-            <p class="mc-sub">取代傳統帳號密碼體系：集中發行、停用與輪替 60 天強制到期之網路存取金鑰，並即時監控所有登入與匯出稽核日誌。</p>
+            <p class="exhibit">EXHIBIT 06 · GOOGLE SSO &amp; ACCESS GOVERNANCE</p>
+            <h1 class="mc-title">Google 帳號權限管理與安全稽核後台</h1>
+            <p class="mc-sub">管理所有透過 Google 帳號登入之人員角色（管理者／使用者）與啟用狀態，維護系統公告與雲端資料夾捷徑，並查閱最新 80 筆稽核日誌。</p>
         </div>
         <div class="exhibit-actions">
-            <button type="button" class="mc-btn mc-btn-sm" onclick="BillAuth.openRotateModal()">立即輪替目前金鑰</button>
-            <button type="button" class="mc-btn mc-btn-ghost mc-btn-sm" onclick="BillAuth.loadAdminConsole(true)">重新整理清冊</button>
+            <button type="button" class="mc-btn mc-btn-ghost mc-btn-sm" onclick="BillAuth.loadAdminConsole(true)">重新整理名單</button>
         </div>
     </div>
 
-    <div class="adm-grid">
-        <section class="ex-card">
-            <h3>發行全新網路存取金鑰（預設 60 天強制到期）</h3>
-            <p class="ex-sub">可依部門或稽核需求發行不同權限等級之網路金鑰；明文金鑰僅於發行瞬間顯示一次。</p>
-            <form id="admCreateKeyForm" onsubmit="BillAuth.createKey(event)" class="adm-form">
-                <label class="mc-field full">
-                    <span class="lbl">金鑰用途標籤</span>
-                    <input id="admKeyLabel" type="text" required placeholder="例如：財務部電費查核金鑰（2026 Q4）">
-                </label>
-                <label class="mc-field">
-                    <span class="lbl">權限等級</span>
-                    <select id="admKeyScope">
-                        <option value="member">MEMBER 團隊成員（查詢／上傳／匯出）</option>
-                        <option value="viewer">VIEWER 唯讀檢視（僅供查閱）</option>
-                        <option value="admin">ADMIN 管理員（含金鑰後台與刪除）</option>
-                        <option value="owner" id="admOptOwner" hidden>OWNER 最高擁有者</option>
-                    </select>
-                </label>
-                <label class="mc-field">
-                    <span class="lbl">有效天數（預設 60 天）</span>
-                    <input id="admKeyDays" type="number" min="1" max="365" value="60" required>
-                </label>
-                <label class="mc-field full">
-                    <span class="lbl">自訂金鑰字串（選填；留空由系統自動產生高強度亂數金鑰）</span>
-                    <input id="admKeyCustom" class="mono" type="text" minlength="8" placeholder="留空自動產生（例如 TEAM-XXXX-XXXX）">
-                </label>
-                <div class="adm-check-row full">
-                    <label><input id="admKeyEnforce" type="checkbox" checked> 屆期自動強制鎖定（60 天規範）</label>
-                    <label><input id="admKeyExport" type="checkbox" checked> 允許匯出 Excel</label>
-                    <label><input id="admKeyEdit" type="checkbox" checked> 允許上傳／編輯帳單</label>
-                </div>
-                <div class="full">
-                    <button class="mc-btn mc-btn-sm" id="admCreateKeyBtn" type="submit">發行 60 天網路金鑰</button>
-                    <p class="mc-err" id="admKeyErr" role="alert"></p>
-                    <div class="secret-reveal" id="admKeyReveal" hidden></div>
-                </div>
-            </form>
-        </section>
+    <h2 class="mc-ex">已登入之 Google 使用者權限清冊<small>非預設管理者之 Google 帳號首次登入將自動列為「使用者」；可隨時調整角色或停用</small></h2>
+    <div class="mc-tw">
+        <table>
+            <thead>
+                <tr><th>Google Email</th><th>顯示名稱</th><th>角色等級</th><th>狀態</th><th>最後登入（台北）</th><th>權限操作</th></tr>
+            </thead>
+            <tbody id="admUsersTbody"></tbody>
+        </table>
+    </div>
 
+    <div class="adm-grid">
         <section class="ex-card">
             <h3>系統公告與電費單雲端資料夾設定</h3>
             <p class="ex-sub">設定頁首 Google Drive 電費單資料夾捷徑與機密警示橫幅文字。</p>
@@ -1058,19 +1023,18 @@
                 <p class="mc-err" id="admCfgErr" role="alert"></p>
             </form>
         </section>
+
+        <section class="ex-card">
+            <h3>角色權限矩陣（RLS 資料庫層級強制執行）</h3>
+            <p class="ex-sub">所有權限均由 Supabase PostgreSQL RLS 與 Edge Function 雙重驗證。</p>
+            <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--ink-2)">
+                <li><strong style="color:var(--navy)">ADMIN 管理者</strong>（<code>davidyeh51@gmail.com</code>、<code>davidyeh@acmepointes.com</code>）：全系統查詢、上傳、編輯、刪除帳單、更新 SPV 財模、管理 Google 使用者權限與系統設定。</li>
+                <li><strong style="color:var(--navy)">USER 使用者</strong>（其餘所有 Google 帳號）：查詢電費單、上傳辨識、維運試算、地圖與趨勢分析、匯出 Excel；不可刪除帳單或進入權限管理後台。</li>
+            </ul>
+        </section>
     </div>
 
-    <h2 class="mc-ex">網路金鑰清冊（Bill Access Keys）<small>僅顯示遮罩識別碼；停用或屆期將立即阻斷該金鑰之所有已登入工作階段</small></h2>
-    <div class="mc-tw">
-        <table>
-            <thead>
-                <tr><th>用途標籤</th><th>金鑰識別</th><th>等級</th><th>匯出</th><th>編輯</th><th>使用次數</th><th>最後使用</th><th>60 天到期日</th><th>狀態與操作</th></tr>
-            </thead>
-            <tbody id="admKeysTbody"></tbody>
-        </table>
-    </div>
-
-    <h2 class="mc-ex">安全稽核日誌（最近 80 筆）<small>記錄網路金鑰解鎖、錯誤嘗試、金鑰發行／輪替與系統異動</small></h2>
+    <h2 class="mc-ex">安全稽核日誌（最近 80 筆）<small>記錄 Google 帳號登入、自動註冊、權限調整與系統設定異動</small></h2>
     <div class="mc-tw">
         <table>
             <thead>
@@ -1098,7 +1062,7 @@
             <div class="footer-meta">
                 <span class="conf">CONFIDENTIAL · INTERNAL</span>
                 <a href="https://www.acmepointes.com/zh-tw" target="_blank" rel="noopener">進金生能源官方網站 ↗</a>
-                <span style="font-size:11.5px;color:#89A3BC">統一網路金鑰加密解鎖 · 每 60 天強制更換</span>
+                <span style="font-size:11.5px;color:#89A3BC">Google SSO 單一登入 · RLS 權限保護</span>
             </div>
         </div>
     </footer>
@@ -1641,37 +1605,7 @@
         </div>
     </div>
 
-<!-- 60-Day Network Access Key Rotation Modal -->
-<div class="modal-wrap" id="rotateModal" hidden>
-  <div class="scrim" onclick="BillAuth.closeRotateModal()"></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rotateModalTitle">
-    <h3 id="rotateModalTitle">變更網路存取金鑰（60 天強制輪替）</h3>
-    <p class="gate-desc" style="margin-bottom:14px">依資安規範，網路存取金鑰每 60 天應定期更換一次。變更完成後將立即重設 60 天倒數計時，舊金鑰將同步失效。</p>
-    <div class="cycle-meta-box" id="rotateMetaBox">載入目前金鑰週期資訊中…</div>
-    <form id="rotateModalForm" onsubmit="BillAuth.submitRotateKey(event)" autocomplete="off">
-      <label class="mc-field">
-        <span class="lbl">目前網路金鑰（驗證身分）</span>
-        <input id="curKeyInput" class="mono" type="password" required placeholder="請輸入目前使用中的金鑰" autocomplete="off">
-      </label>
-      <label class="mc-field">
-        <span class="lbl" style="display:flex;justify-content:space-between;align-items:center">
-          <span>新網路金鑰（至少 8 碼）</span>
-          <button class="mc-link" type="button" onclick="BillAuth.fillRandomRotateKey()" style="font-size:11.5px">自動產生強金鑰</button>
-        </span>
-        <input id="newKeyInput1" class="mono" type="text" minlength="8" required placeholder="例如 BILL-2027-XXXX" autocomplete="off">
-      </label>
-      <label class="mc-field">
-        <span class="lbl">確認新網路金鑰</span>
-        <input id="newKeyInput2" class="mono" type="text" minlength="8" required placeholder="請再次輸入新網路金鑰" autocomplete="off">
-      </label>
-      <p class="mc-err" id="rotateModalErr" role="alert"></p>
-      <div class="modal-actions">
-        <button class="mc-btn mc-btn-ghost mc-btn-sm" type="button" onclick="BillAuth.closeRotateModal()">取消</button>
-        <button class="mc-btn mc-btn-sm" id="rotateModalSubmit" type="submit">確認變更並重設 60 天週期</button>
-      </div>
-    </form>
-  </div>
-</div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center space-x-2 px-4 py-3 rounded-xl shadow-xl bg-slate-900 text-white text-sm transform transition-all translate-y-16 opacity-0 pointer-events-none">
         <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400" id="toastIcon"></i>
