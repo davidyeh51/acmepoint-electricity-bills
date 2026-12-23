@@ -1,6 +1,6 @@
 /**
  * 進金生能源 6692 - 全量稽核電費單標準資料庫 (Audited Bills Registry)
- * 供前端離線預載、秒級比對與 100% 零誤差辨識還原 (共 39 份已稽核電費單)
+ * 供前端離線預載、秒級比對與 100% 零誤差辨識還原 (共 43 份已稽核電費單)
  */
 (function(root) {
   'use strict';
@@ -1741,6 +1741,185 @@
     "parse_warnings": [],
     "file_hash": "59df1e650b35e467d3a764f175bc8da06a6ef03f0fa16a48ded3da31315f5524",
     "file_size": 474236
+  },
+  {
+    "id": 40,
+    "filename": "1151101-1151130中租迪和股份有限公司EPC計費通知書11-73-5518-95-1.pdf",
+    "electric_number": "11-73-5518-95-1",
+    "contract_number": "11-PV-105-0164",
+    "site_name": "高雄路竹永華路 (綠電轉供)",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月01日~115年11月30日",
+    "billing_start_ad": "2026-11-01",
+    "billing_end_ad": "2026-11-30",
+    "plant_location": "高雄市路竹區永華路98、102號",
+    "city": "高雄市",
+    "district": "路竹區",
+    "installed_capacity_kw": 499.4,
+    "grid_capacity_kw": 499.4,
+    "total_kwh": 43780,
+    "fit_rate": 4.8056,
+    "purchase_amount": 210389,
+    "tax_amount": 10519,
+    "total_bill_amount": 220908,
+    "meter_rental_amount": 0,
+    "net_payable_amount": 220908,
+    "taipower_branch": "中曜股份有限公司",
+    "machines_json": [
+      {
+        "name": "綠電轉供",
+        "rate": 4.8056,
+        "kwh": 43780,
+        "amount": 210389
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "283f3c5f2939bc575505f42b38b49b60c2fe370e39e16fe8f23b7b34f7cbc987",
+    "file_size": 102825
+  },
+  {
+    "id": 41,
+    "filename": "11-73-5518-95-1_220544_1.pdf",
+    "electric_number": "11-73-5518-95-1",
+    "contract_number": "11-PV-105-0164",
+    "site_name": "高雄路竹永華路",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月01日~115年11月30日",
+    "billing_start_ad": "2026-11-01",
+    "billing_end_ad": "2026-11-30",
+    "plant_location": "高雄市路竹區永華路98、102號",
+    "city": "高雄市",
+    "district": "路竹區",
+    "installed_capacity_kw": 499.4,
+    "grid_capacity_kw": 499.4,
+    "total_kwh": 0,
+    "fit_rate": 4.8056,
+    "purchase_amount": 0,
+    "tax_amount": 0,
+    "total_bill_amount": 0,
+    "meter_rental_amount": -267,
+    "net_payable_amount": -267,
+    "taipower_branch": "高雄區營業處核算(收費)課",
+    "taipower_tel": "(07)5519271",
+    "meter_read_curr": "115年12月01日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.8056,
+        "kwh": 0,
+        "amount": 0
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "74875ee50e0058ce6e0e16bf63e3f91c3c0afe3b6b5ed8d3a5f086d77b892ded",
+    "file_size": 399265
+  },
+  {
+    "id": 42,
+    "filename": "19-61-0388-24-1_220245_1.pdf",
+    "electric_number": "19-61-0388-24-1",
+    "contract_number": "19-PV-102-0445",
+    "site_name": "雲林縣水林鄉蕃薯村蕃薯厝45之30號",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8樓至12樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年10月15日~115年12月13日",
+    "billing_start_ad": "2026-10-15",
+    "billing_end_ad": "2026-12-13",
+    "plant_location": "雲林縣水林鄉蕃薯村蕃薯厝45之30號",
+    "city": "雲林縣",
+    "district": "水林鄉",
+    "installed_capacity_kw": 94.57,
+    "grid_capacity_kw": 94.57,
+    "total_kwh": 14540,
+    "fit_rate": 6.4197,
+    "purchase_amount": 93342,
+    "tax_amount": 4667,
+    "total_bill_amount": 98009,
+    "meter_rental_amount": -518,
+    "net_payable_amount": 97491,
+    "payment_account": "臺灣土地銀行復興分行 090897000006 號帳戶",
+    "taipower_branch": "雲林區營業處核算(收費)課",
+    "taipower_tel": "(05)5323927",
+    "meter_read_curr": "115年12月14日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 7.3297,
+        "kwh": 4811,
+        "amount": 35263
+      },
+      {
+        "name": "機組2",
+        "rate": 5.9697,
+        "kwh": 9729,
+        "amount": 58079
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "054a963d37bb2aa349f06c0f8f897c6194578c5ef4b59a5edf7856d0555dd844",
+    "file_size": 479142
+  },
+  {
+    "id": 43,
+    "filename": "20-74-4843-02-2_220497_1.pdf",
+    "electric_number": "20-74-4843-02-2",
+    "contract_number": "20-PV-108-0186",
+    "site_name": "台南下營茅港尾",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8-12樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月01日~115年11月30日",
+    "billing_start_ad": "2026-11-01",
+    "billing_end_ad": "2026-11-30",
+    "plant_location": "台南市下營區茅港里茅港尾227-5號",
+    "city": "台南市",
+    "district": "下營區",
+    "installed_capacity_kw": 300.08,
+    "grid_capacity_kw": 300.08,
+    "total_kwh": 14,
+    "fit_rate": 4.4896,
+    "purchase_amount": 63,
+    "tax_amount": 3,
+    "total_bill_amount": 66,
+    "meter_rental_amount": -341,
+    "net_payable_amount": -275,
+    "taipower_branch": "新營區營業處核算(收費)課",
+    "taipower_tel": "(06)6335481",
+    "meter_read_curr": "115年12月01日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.4896,
+        "kwh": 14,
+        "amount": 63
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [
+      "扣款含本期電表租費 -261 元及使用電能費用 -80 元（合計 -341 元）"
+    ],
+    "file_hash": "70bd07328f2a288c5cab04df7af5161e5e1801958b4ca6610f65d76450100546",
+    "file_size": 410032
   }
 ];
   root.AUDITED_BILLS_REGISTRY = REGISTRY;
