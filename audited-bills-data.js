@@ -1,6 +1,6 @@
 /**
  * 進金生能源 6692 - 全量稽核電費單標準資料庫 (Audited Bills Registry)
- * 供前端離線預載、秒級比對與 100% 零誤差辨識還原 (共 43 份已稽核電費單)
+ * 供前端離線預載、秒級比對與 100% 零誤差辨識還原 (共 48 份已稽核電費單)
  */
 (function(root) {
   'use strict';
@@ -1920,6 +1920,237 @@
     ],
     "file_hash": "70bd07328f2a288c5cab04df7af5161e5e1801958b4ca6610f65d76450100546",
     "file_size": 410032
+  },
+  {
+    "id": 44,
+    "filename": "11-62-9140-94-9_219158_1.pdf",
+    "electric_number": "11-62-9140-94-9",
+    "contract_number": "11-PV-105-0005",
+    "site_name": "高雄岡山本工路",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8-12樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月04日~115年12月02日",
+    "billing_start_ad": "2026-11-04",
+    "billing_end_ad": "2026-12-02",
+    "plant_location": "高雄市岡山區本工路56號",
+    "city": "高雄市",
+    "district": "岡山區",
+    "installed_capacity_kw": 336.84,
+    "grid_capacity_kw": 336.84,
+    "total_kwh": 29868,
+    "fit_rate": 4.6013,
+    "purchase_amount": 137433,
+    "tax_amount": 6872,
+    "total_bill_amount": 144305,
+    "meter_rental_amount": -253,
+    "net_payable_amount": 144052,
+    "payment_account": "臺灣中小企業銀行大安分行 44775000000010 號帳戶",
+    "taipower_branch": "高雄區營業處核算(收費)課",
+    "taipower_tel": "(07)5519271",
+    "meter_read_curr": "115年12月03日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.5388,
+        "kwh": 15241,
+        "amount": 69176
+      },
+      {
+        "name": "機組2",
+        "rate": 4.6665,
+        "kwh": 14627,
+        "amount": 68257
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "d61bce660de9a41b1cb7d52a0999b04f8404396a5eefc9a79e7d6d40e34d8e31",
+    "file_size": 477713
+  },
+  {
+    "id": 45,
+    "filename": "10-56-4770-02-1_219067_1.pdf",
+    "electric_number": "10-56-4770-02-1",
+    "contract_number": "10-PV-106-0047",
+    "site_name": "賴侯淑貞",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號8樓至12樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月05日~115年12月03日",
+    "billing_start_ad": "2026-11-05",
+    "billing_end_ad": "2026-12-03",
+    "plant_location": "台南市安南區公學路五段656巷198號",
+    "city": "台南市",
+    "district": "安南區",
+    "installed_capacity_kw": 196.62,
+    "grid_capacity_kw": 196.62,
+    "total_kwh": 16869,
+    "fit_rate": 4.8111,
+    "purchase_amount": 81158,
+    "tax_amount": 4058,
+    "total_bill_amount": 85216,
+    "meter_rental_amount": -249,
+    "net_payable_amount": 84967,
+    "payment_account": "永豐商業銀行營業部 99717300000067 號帳戶",
+    "taipower_branch": "台南區營業處核算(收費)課",
+    "taipower_tel": "(06)2160121",
+    "meter_read_curr": "115年12月04日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.8111,
+        "kwh": 16869,
+        "amount": 81158
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "3de2354fa8d20c43044ccf23c8bed72ceff189a7f705f938486e717446f9bb2d",
+    "file_size": 471603
+  },
+  {
+    "id": 46,
+    "filename": "21-60-1433-90-2_219295_1.pdf",
+    "electric_number": "21-60-1433-90-2",
+    "contract_number": "21-PV-109-0033",
+    "site_name": "苗栗銅鑼民治路",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號6樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月01日~115年11月30日",
+    "billing_start_ad": "2026-11-01",
+    "billing_end_ad": "2026-11-30",
+    "plant_location": "苗栗縣銅鑼鄉民治路39號",
+    "city": "苗栗縣",
+    "district": "銅鑼鄉",
+    "installed_capacity_kw": 646.695,
+    "grid_capacity_kw": 646.695,
+    "total_kwh": 50798,
+    "fit_rate": 5.1416,
+    "purchase_amount": 261181,
+    "tax_amount": 13059,
+    "total_bill_amount": 274240,
+    "meter_rental_amount": -968,
+    "net_payable_amount": 273272,
+    "payment_account": "永豐商業銀行營業部 99519600000246 號帳戶",
+    "taipower_branch": "苗栗區營業處核算(收費)課",
+    "taipower_tel": "(037)266911",
+    "meter_read_curr": "115年12月01日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 5.163,
+        "kwh": 39268,
+        "amount": 202741
+      },
+      {
+        "name": "機組2",
+        "rate": 5.0685,
+        "kwh": 11530,
+        "amount": 58440
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "2fdaacf0b3b569a3f135926b459c8f1302df9eb0e7f284165cf2681faa31d12b",
+    "file_size": 478803
+  },
+  {
+    "id": 47,
+    "filename": "08-37-7019-14-3_219651_1.pdf",
+    "electric_number": "08-37-7019-14-3",
+    "contract_number": "08-PV-109-0073",
+    "site_name": "彰化線西彰濱東十一路",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號6樓",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月11日~115年12月09日",
+    "billing_start_ad": "2026-11-11",
+    "billing_end_ad": "2026-12-09",
+    "plant_location": "彰化縣線西鄉彰濱東十一路9號",
+    "city": "彰化縣",
+    "district": "線西鄉",
+    "installed_capacity_kw": 395.56,
+    "grid_capacity_kw": 395.56,
+    "total_kwh": 28943,
+    "fit_rate": 4.4896,
+    "purchase_amount": 129942,
+    "tax_amount": 6497,
+    "total_bill_amount": 136439,
+    "meter_rental_amount": -273,
+    "net_payable_amount": 136166,
+    "payment_account": "彰化商業銀行民生分行 95106999900839 號帳戶",
+    "taipower_branch": "彰化區營業處核算(收費)課",
+    "taipower_tel": "(04)7256461",
+    "meter_read_curr": "115年12月10日",
+    "machines_json": [
+      {
+        "name": "機組1",
+        "rate": 4.4896,
+        "kwh": 28943,
+        "amount": 129942
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [],
+    "file_hash": "58f32cf26dc89988dcfa457da47105bebcfddaee75acd93ffbc524a08b8c8290",
+    "file_size": 470572
+  },
+  {
+    "id": 48,
+    "filename": "1151101-1151130中租迪和股份有限公司EPC計費通知書04-22-8469-91-3.pdf",
+    "electric_number": "04-22-8469-91-3",
+    "contract_number": "04-PV-109-0041",
+    "site_name": "桃園蘆竹南工路一場 (綠電轉供)",
+    "customer_name": "中租迪和股份有限公司",
+    "customer_address": "台北市內湖區瑞光路362號",
+    "tax_id": "05072925",
+    "bill_year_month": "115年12月",
+    "bill_year_month_ad": "2026-12",
+    "billing_period": "115年11月01日~115年11月30日",
+    "billing_start_ad": "2026-11-01",
+    "billing_end_ad": "2026-11-30",
+    "plant_location": "桃園市蘆竹區南工路41號（屋頂）一場",
+    "city": "桃園市",
+    "district": "蘆竹區",
+    "installed_capacity_kw": 1943.5,
+    "grid_capacity_kw": 1943.5,
+    "total_kwh": 154022,
+    "fit_rate": 5.0921,
+    "purchase_amount": 784295,
+    "tax_amount": 39215,
+    "total_bill_amount": 823510,
+    "meter_rental_amount": 0,
+    "net_payable_amount": 823510,
+    "taipower_branch": "中曜股份有限公司",
+    "machines_json": [
+      {
+        "name": "綠電轉供",
+        "rate": 5.0921,
+        "kwh": 154022,
+        "amount": 784295
+      }
+    ],
+    "status": "PARSED",
+    "bill_type": "FIT",
+    "parse_warnings": [
+      "EPC轉供通知書未列金額，依歷史加權費率 5.0921 元/度估算未稅售電收入"
+    ],
+    "file_hash": "2b80203cb13bab9b8ec46bf1a29838cd5401c0f2458d9d384c8335fa90a927fa",
+    "file_size": 102826
   }
 ];
   root.AUDITED_BILLS_REGISTRY = REGISTRY;
